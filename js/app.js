@@ -1,51 +1,18 @@
-import { openDatabase, read, saveMemo } from "./db.js?v=0.2.10";
-import { bodyOf, durationLabel, fromTrash, groupByYear, linksIn, newMemo, titleOf } from "./notes.js?v=0.2.10";
-import { addSamples } from "./samples.js?v=0.2.10";
-import { createEditor } from "./editor.js?v=0.2.10";
-import { createSettings } from "./settings.js?v=0.2.10";
-import { byId, dateLabel, element, problem, view, attachURL, clearMedia } from "./ui.js?v=0.2.10";
-import { watchSlow, slowMessage } from "./wait.js?v=0.2.10";
-import { setupLook } from "./look.js?v=0.2.10";
+import { openDatabase, read, saveMemo, savePinned } from "./db.js?v=0.2.11";
+import { bodyOf, fromTrash, newMemo, titleOf } from "./notes.js?v=0.2.11";
+import { addSamples } from "./samples.js?v=0.2.11";
+import { createEditor } from "./editor.js?v=0.2.11";
+import { createSettings } from "./settings.js?v=0.2.11";
+import { byId, dateLabel, element, problem, view } from "./ui.js?v=0.2.11";
+import { watchSlow, slowMessage } from "./wait.js?v=0.2.11";
+import { createGallery } from "./gallery.js?v=0.2.11";
+import { setupLook } from "./look.js?v=0.2.11";
 
 // 起動中の読み取りが返らない時は、画面の上に段階を出す。返れば消す。
 const waiting = (work, stage) => watchSlow(work, late => problem(late ? new Error(slowMessage(stage)) : null));
 
-function card(db, memo, open) {
-  const text = bodyOf(memo);
-  const button = element("button", undefined, "card");
-  const preview = element("span", undefined, "preview");
-  const picture = memo.blocks.find(b => b.type === "photo" || b.type === "drawing");
-  const audio = memo.blocks.find(b => b.type === "audio");
-  const link = linksIn(text)[0];
-  const excerpt = (link ? text.replace(link, "") : text).trim();
-  if (excerpt || (!link && !picture && !audio)) {
-    preview.append(element("span", excerpt.slice(0, 400) || "内容なし", "excerpt"));
-  }
-  if (link) preview.append(element("span", "↗ " + link, "badge"));
-  if (audio) {
-    const label = element("span", "▶ 録音", "badge");
-    preview.append(label);
-    read(db, "attachments", audio.att).then(item => {
-      label.textContent = "▶ " + durationLabel(item?.meta?.duration);
-    }).catch(problem);
-  }
-  if (picture) {
-    const image = element("img");
-    image.alt = picture.type === "photo" ? "写真" : "手書き";
-    preview.append(image);
-    read(db, "thumbnails", picture.att).then(item => {
-      if (image.isConnected && item?.blob) attachURL(image, item.blob);
-    }).catch(problem);
-  }
-  button.append(preview, element("span", titleOf(text), "card-title"),
-    element("span", dateLabel(memo.createdAt), "date"));
-  button.onclick = () => open(memo.id);
-  return button;
-}
-
 async function start() {
   const db = await waiting(openDatabase(), "起動（端末のデータを開く）");
-  const years = byId("years");
   const samples = byId("samples");
   const status = byId("gallery-status");
   const buttons = [samples, byId("create"), byId("settings-open")];
@@ -79,29 +46,26 @@ async function start() {
     }));
   }
 
-  async function gallery() {
-    const memos = await read(db, "memos");
-    const groups = groupByYear(memos);
-    clearMedia(years);
-    let count = 0;
-    for (const [year, items] of groups) {
-      const section = element("section", undefined, "year");
-      const grid = element("div", undefined, "grid");
-      for (const memo of items) {
-        grid.append(card(db, memo, id => run(async () => {
-          const current = await read(db, "memos", id);
-          await edit(current);
-        })));
-      }
-      count += items.length;
-      section.append(element("h2", year + "年"), grid);
-      years.append(section);
+  const draw = createGallery(db, id => run(async () => {
+    const current = await read(db, "memos", id);
+    if (!current || current.deletedAt != null) return gallery();
+    await edit(current);
+  }), (item, mark, refresh) => run(async () => {
+    mark.disabled = true;
+    try {
+      item.memo = await savePinned(db, item.memo, stage => { status.textContent = stage + "…"; });
+      refresh();
+    } finally {
+      mark.disabled = false;
+      status.textContent = "";
     }
+  }));
+
+  async function gallery(reset = false) {
+    const [memos, tags] = await Promise.all([read(db, "memos"), read(db, "tags")]);
     showTrash(memos);
-    byId("count").textContent = count + "件";
-    byId("empty").hidden = count !== 0;
-    byId(count ? "sample-place" : "empty").append(samples);
     view("gallery");
+    draw(memos, tags, reset);
     window.scrollTo(0, position);
   }
 
@@ -125,7 +89,7 @@ async function start() {
   samples.onclick = () => run(async () => {
     const added = await addSamples(db);
     position = 0;
-    await gallery();
+    await gallery(true);
     status.textContent = added ? "見本を" + added + "件追加しました" : "見本はすべて作成済みです";
   });
   byId("create").onclick = () => run(async () => {

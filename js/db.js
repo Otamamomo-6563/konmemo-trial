@@ -1,7 +1,7 @@
-import { buildBackup, importBackup } from "./backup.js?v=0.2.10";
-import { thumbnail } from "./media.js?v=0.2.10";
-import { toTrash, withoutMedia } from "./notes.js?v=0.2.10";
-import { watchRestore } from "./restore.js?v=0.2.10";
+import { buildBackup, importBackup } from "./backup.js?v=0.2.11";
+import { thumbnail } from "./media.js?v=0.2.11";
+import { toTrash, withoutMedia } from "./notes.js?v=0.2.11";
+import { watchRestore } from "./restore.js?v=0.2.11";
 
 const dataStores = ["memos", "tags", "attachments"];
 
@@ -180,6 +180,16 @@ export function saveMemo(db, memo, additions = [], create = false, removals = []
     thumbnails: additions.flatMap(item => item.preview ? [item.preview] : []),
     removals,
   }, create ? "create" : "edit");
+}
+
+// 一覧を開いた後に別画面で本文や添付が変更されていたら、古いカードを保存しない。
+export function savePinned(db, memo, showStage) {
+  const next = { ...memo, pinned: !memo.pinned, updatedAt: Date.now() };
+  return watchRestore(showStage, async watch => {
+    watch.progress("お気に入りを保存中");
+    await write(db, { memos: [next], before: memo }, "edit", undefined, watch);
+    return next;
+  });
 }
 
 // 確認した変更だけを1回のトランザクションで保存し、確定した内容を返す。

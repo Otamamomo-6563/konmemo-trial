@@ -1,4 +1,4 @@
-import { canvasBlob } from "./media.js?v=0.2.10";
+import { canvasBlob } from "./media.js?v=0.2.11";
 
 function strokePath(g, stroke, from = 0) {
   const { points, color, width, erase } = stroke;

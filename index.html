@@ -4,19 +4,84 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f6f8fc">
+  <meta name="theme-color" content="#f7f9ff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>花びらメモ</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=0.2.10">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/sakura-180.png?v=0.2.10">
-  <link rel="icon" href="./icons/sakura-192.png?v=0.2.10">
-  <link rel="stylesheet" href="./style.css?v=0.2.10">
-  <script type="module" src="./js/app.js?v=0.2.10"></script>
+  <link rel="manifest" href="./manifest.webmanifest?v=0.2.11">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/sakura-180.png?v=0.2.11">
+  <link rel="icon" href="./icons/sakura-192.png?v=0.2.11">
+  <link rel="stylesheet" href="./style.css?v=0.2.11">
+  <script type="module" src="./js/app.js?v=0.2.11"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
-    <symbol id="pen" viewBox="0 0 24 24"><path d="m4 20 1-5L17 3a2 2 0 0 1 3 3L8 19zM14 6l4 4M13 20h7"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.8 12h8.4M12 7.8v8.4"/></symbol>
+    <symbol id="magnify" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="8"/><path d="m16.5 16.5 5 5"/></symbol>
+    <symbol id="tiles" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="7.5" height="7.5" rx="1.5"/><rect x="14" y="2.5" width="7.5" height="7.5" rx="1.5"/><rect x="2.5" y="14" width="7.5" height="7.5" rx="1.5"/><rect x="14" y="14" width="7.5" height="7.5" rx="1.5"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21C9 18 1.5 13.2 1.5 7.8a5.6 5.6 0 0 1 10.5-2.5A5.6 5.6 0 0 1 22.5 7.8C22.5 13.2 15 18 12 21Z"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="17" rx="2"/><path d="M3 9h18M7 2v5m10-5v5M7 13h.1m4.9 0h.1m4.9 0h.1M7 17h.1m4.9 0h.1m4.9 0h.1"/></symbol>
+    <symbol id="lotus" viewBox="0 0 34 24">
+      <g fill="currentColor" stroke="var(--bg)" stroke-width=".8">
+        <path d="M17 22Q5 25 0 12Q12 10 17 22Q22 10 34 12Q29 25 17 22Z"/>
+        <path d="M17 22Q3 21 6 3Q18 7 17 22Q16 7 28 3Q31 21 17 22Z"/>
+        <path d="M17 22Q6 13 17 0Q28 13 17 22Z"/>
+      </g>
+    </symbol>
+    <symbol id="ribbon" viewBox="0 0 24 24"><path d="M4.5 21.5v-17A2 2 0 0 1 6.5 2.5h11a2 2 0 0 1 2 2v17l-7.5-5Z"/></symbol>
+    <symbol id="page" viewBox="0 0 32 32"><path d="M5 3h15l7 7v19H5ZM20 3v7h7M10 15h11m-11 6h7"/></symbol>
+    <defs>
+      <linearGradient id="rose" x2=".85" y2=".9"><stop stop-color="#fff5fc"/><stop offset=".47" stop-color="#ffb7d4"/><stop offset="1" stop-color="#f275a7"/></linearGradient>
+      <linearGradient id="brush"><stop stop-color="#131b70"/><stop offset=".55" stop-color="#324ed3"/><stop offset="1" stop-color="#ebdff7"/></linearGradient>
+      <linearGradient id="dawn" x2=".3" y2="1"><stop stop-color="#aecaff"/><stop offset=".5" stop-color="#ebe2ff"/><stop offset="1" stop-color="#ffd2df"/></linearGradient>
+      <radialGradient id="silk" cx=".43" cy="1" r="1.06">
+        <stop stop-color="#ef769a"/><stop offset=".27" stop-color="#ffaac3"/>
+        <stop offset=".7" stop-color="#ffdae4"/><stop offset=".93" stop-color="#fff3f7"/><stop offset="1" stop-color="#ffd4df"/>
+      </radialGradient>
+      <linearGradient id="blush" x1="0" x2=".83" y2=".29">
+        <stop stop-color="#f792b1"/><stop offset=".65" stop-color="#ffe5ed" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/>
+      </linearGradient>
+      <g id="lobe">
+        <path d="M0 1C-4-1-15-11-11-20Q-8-27-3-26L0-22Q2-28 5-26C18-23 11-5 0 1Z" fill="url(#silk)" stroke="#f7adc0" stroke-width=".24"/>
+        <path d="M-2-1Q-20-20-4-26Q-9-22-2-1M0-2Q2-23 6-25Q3-20 0-2" fill="url(#blush)" opacity=".65"/>
+        <path d="M-7-18Q-3-12 0 0Q6-10 7-16M0-1Q2-14 0-18" stroke="#fff" fill="none" stroke-width=".4" opacity=".78"/>
+      </g>
+      <g id="stamens" fill="#fff6eb" stroke="#fff4e9" stroke-width=".5">
+        <path fill="none" d="M0 0Q-1-6-4-9M0 0Q-2-7 1-12M0 0Q1-6 4-7"/>
+        <circle cx="-4" cy="-9" r=".75"/><circle cx="1" cy="-12" r=".65"/><circle cx="4" cy="-7" r=".6"/>
+      </g>
+      <g id="flower">
+        <use href="#lobe" transform="rotate(5)"/><use href="#lobe" transform="rotate(76) scale(.93 1)"/>
+        <use href="#lobe" transform="rotate(144) scale(1.08 .87)"/><use href="#lobe" transform="rotate(217) scale(1 .97)"/>
+        <use href="#lobe" transform="rotate(289) scale(1 .95)"/>
+        <use href="#stamens"/><use href="#stamens" transform="rotate(71)"/><use href="#stamens" transform="rotate(144)"/>
+        <use href="#stamens" transform="rotate(217)"/><use href="#stamens" transform="rotate(287)"/>
+        <circle r="2" fill="#ffdebe"/>
+      </g>
+      <g id="spray">
+        <path fill="#a583a5" d="M-4 78Q20 57 66 46Q100 44 149 20Q108 44 69 48Q28 57-4 83Z"/>
+        <path d="M28 60Q44 29 87 13M78 46Q85 32 113 21M16 67Q21 54 11 25M95 41Q123 32 138 43M55 50 62 63M110 36 130 15" fill="none" stroke="#bc8a9d" stroke-width="1.3"/>
+        <g fill="url(#rose)">
+          <path d="M130 16Q130 5 142 5Q139 15 130 16M138 42Q145 39 151 50Q139 50 138 42M78 18Q78 6 93 9Q88 18 78 18"/>
+          <path d="M23 62Q35 63 37 73Q26 73 23 62M148 21Q152 13 164 14Q161 22 148 21"/>
+        </g>
+        <use href="#flower" transform="translate(3 38) rotate(-10) scale(.9 .74)"/>
+        <use href="#flower" transform="translate(60 63) rotate(24) scale(.65 .47)"/>
+        <use href="#flower" transform="translate(62 24) rotate(37) scale(.51 .47)"/>
+        <use href="#flower" transform="translate(88 36) rotate(8) scale(.83 .75)"/>
+        <use href="#flower" transform="translate(115 20) rotate(24) scale(.57 .46)"/>
+        <use href="#flower" transform="translate(30 38) rotate(-13) scale(1 .91)"/>
+        <use href="#flower" transform="translate(4 62) scale(.62)"/>
+        <use href="#flower" transform="translate(41 54) rotate(35) scale(.46 .4)"/>
+      </g>
+    </defs>
+    <symbol id="bloom" viewBox="0 0 80 76">
+      <path d="M77 43Q55 29 28 34Q47 27 70 25L54 31Q70 34 77 43" fill="#d995ab"/>
+      <use href="#lobe" transform="translate(36 31) rotate(-78) scale(.84 1.25)" opacity=".55"/>
+      <use href="#flower" transform="translate(49 30) rotate(7) scale(.91 .87)"/>
+      <use href="#flutter" x="49" y="56" width="18" height="18"/>
+    </symbol>
+    <symbol id="flutter" viewBox="0 0 24 24"><path fill="url(#rose)" d="M1 22Q7 18 7 13Q8 5 21 2L23 0Q23 14 17 18Q12 22 1 22Z"/><path d="M4 21Q16 15 20 6Q16 17 4 21" fill="#fff" opacity=".6"/></symbol>
     <symbol id="photos" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 5"/></symbol>
     <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4M9 22h6"/></symbol>
     <symbol id="sketch" viewBox="0 0 24 24"><path d="M3 19C20 2 8 1 6 9c-2 8 2 14 8 5 2-3 4-3 3 0-2 7 2 5 5 1"/></symbol>
@@ -24,20 +89,34 @@
     <symbol id="stack" viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M4 7v12q0 2 2 2h10M12 8h4m-4 4h3"/></symbol>
   </svg>
 
+  <div class="branches" aria-hidden="true">
+    <svg viewBox="0 0 170 95"><use href="#spray"/></svg>
+    <svg viewBox="0 0 170 95"><use href="#spray"/></svg>
+  </div>
   <main>
     <div id="problem" role="alert" hidden></div>
     <section id="gallery" aria-labelledby="app-title">
-      <header class="bar">
-        <img class="brand" alt="" src="./icons/sakura-192.png?v=0.2.10" width="40" height="40">
-        <h1 id="app-title">花びらメモ</h1>
-        <span class="version">v0.2.10</span>
+      <header class="bar masthead">
+        <svg class="mark" aria-hidden="true" viewBox="0 0 52 52">
+          <path fill="url(#rose)" d="M15 38C16 31 9 14 36 1L36 10L47 7C46 26 36 34 15 38Z"/>
+          <path d="M15 38Q22 23 34 16Q23 25 15 38M15 38Q16 23 23 16Q17 24 15 38" fill="white"/>
+          <path fill="url(#brush)" d="M0 51C14 38 25 56 47 31L52 29C38 59 15 42 0 51Z"/>
+        </svg>
+        <h1 id="app-title">花びらメモ<span aria-hidden="true">Hanabira Memo</span></h1>
         <button class="plain push" id="settings-open" disabled><svg><use href="#gear"/></svg>設定</button>
       </header>
+      <label class="search">
+        <svg aria-hidden="true"><use href="#magnify"/></svg>
+        <input id="search" type="search" placeholder="メモを検索..." aria-label="メモを検索" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      </label>
       <div class="gallery-top">
-        <h2>ギャラリー <span id="count"></span></h2>
-        <button class="plain push" id="look-open">Aa 見た目</button>
-        <div id="sample-place"></div>
+        <svg aria-hidden="true"><use href="#flutter"/></svg>
+        <h2 id="heading">ギャラリー</h2>
+        <span id="count" aria-live="polite"></span>
+        <button class="push" id="show-all"><span>すべて見る</span><svg><use href="#back"/></svg></button>
       </div>
+      <div id="filters" role="group" aria-label="メモを絞り込む"></div>
+      <label id="date-filter" hidden>作成日<input id="day" type="date"></label>
       <p id="gallery-status" class="hint" role="status"></p>
       <p class="hint" id="startup-recovery">起動しないときは、通信できる場所で<a href="./update.html">新しい版を確認</a>してください。</p>
       <div id="update" class="row" role="status" hidden>
@@ -50,36 +129,53 @@
             <rect x="40" y="25" width="110" height="138" rx="11" fill="#fff" stroke="#d3dbec"/>
             <clipPath id="scene"><rect x="49" y="34" width="92" height="92" rx="6"/></clipPath>
             <g clip-path="url(#scene)">
-              <path fill="#cbe8e7" d="M49 34h92v92H49z"/>
-              <circle cx="81" cy="60" r="12" fill="#ff915d"/>
-              <path fill="#69acaa" d="M49 78h92v48H49z"/>
-              <path fill="#286377" d="M49 70q34 18 35 30l57 4v30H49z"/>
-              <path fill="#183a52" d="M49 91q46 23 92 19v19H49z"/>
+              <path fill="url(#dawn)" d="M49 34h92v92H49z"/>
+              <circle cx="88" cy="73" r="12" fill="#fff7e9"/>
+              <path fill="#b0beec" d="M49 76q15 0 40 10l33-17 32 10v48H49z"/>
+              <path fill="#839cdd" d="M49 87h92v43H49z"/>
+              <path d="M74 89h26m-14 6h19m-31 4h17m-10 7h20m-19 6h12" stroke="#ffeff4" stroke-linecap="round"/>
+              <path fill="#334a9c" d="M49 63q12 13 27 65H49z"/>
+              <use href="#spray" transform="translate(42 30) scale(.61)"/>
             </g>
             <path d="M54 138h60m-60 10h34" stroke="#c5cecf" stroke-width="4" stroke-linecap="round"/>
           </g>
           <g transform="rotate(10 166 83)">
             <rect x="114" y="15" width="109" height="139" rx="11" fill="#fff" stroke="#d3dbec"/>
-            <path d="M132 39h42" stroke="#1d3a50" stroke-width="7" stroke-linecap="round"/>
+            <path d="M132 39h42" stroke="#293e9b" stroke-width="7" stroke-linecap="round"/>
             <path d="M133 60h71m-71 15h58m-58 15h67m-67 15h37" stroke="#d5dcea" stroke-width="4" stroke-linecap="round"/>
             <path d="M136 133c29-42 17 7 29-8s7 19 27-7" fill="none" stroke="#2b4a8b" stroke-width="3" stroke-linecap="round"/>
           </g>
-          <path d="m217 14 5-11m9 20 13-8m-10 21h12" fill="none" stroke="#7e93c6" stroke-width="4" stroke-linecap="round"/>
-          <g fill="#eaa3b7">
-            <path d="M30 42q-13-4-12-17 13 1 12 17z"/>
-            <path d="M240 126q4-13 17-12-1 13-17 12z"/>
-          </g>
+          <use href="#flower" transform="translate(212 123) rotate(23)"/>
+          <use href="#flutter" x="233" y="85" width="16" height="16"/>
+          <use href="#flutter" x="216" y="3" width="21" height="21"/>
         </svg>
         <h2>最初のメモを作りましょう</h2>
         <p>右下の「新規メモ」から書き始めるか、<br>見本の4件で保存と復元を試せます。</p>
         <button id="samples" class="soft"><svg><use href="#stack"/></svg>見本を作る</button>
+      </div>
+      <div id="no-match" hidden>
+        <p></p>
+        <button class="soft" id="clear-filters">すべてのメモに戻る</button>
       </div>
       <div id="years"></div>
       <details id="trash" hidden>
         <summary>ゴミ箱 <span id="trash-count"></span></summary>
         <ul id="trash-list"></ul>
       </details>
-      <button class="primary floating" id="create" disabled><svg><use href="#pen"/></svg>新規メモ</button>
+      <div class="row gallery-options">
+        <button class="plain" id="look-open">Aa 見た目</button>
+        <div id="sample-place"></div>
+      </div>
+      <div class="compose">
+        <svg aria-hidden="true" viewBox="0 0 170 95"><use href="#spray"/></svg>
+        <button class="primary floating" id="create" disabled><svg><use href="#plus"/></svg>新規メモ<svg aria-hidden="true"><use href="#flutter"/></svg></button>
+      </div>
+      <nav class="tabs" aria-label="メモの表示">
+        <button data-tab="notes" aria-current="page"><svg><use href="#lotus"/></svg>メモ</button>
+        <button data-tab="grid"><svg><use href="#tiles"/></svg>ギャラリー</button>
+        <button data-tab="favorites"><svg><use href="#heart"/></svg>お気に入り</button>
+        <button data-tab="dates"><svg><use href="#calendar"/></svg>カレンダー</button>
+      </nav>
     </section>
 
     <section id="editor" hidden aria-label="メモの編集">
@@ -109,7 +205,9 @@
       <header class="bar">
         <button class="back" id="settings-back"><svg><use href="#back"/></svg>ギャラリー</button>
         <h1 class="push" id="settings-title">設定</h1>
+        <span class="version">v0.2.11</span>
       </header>
+      <button class="plain" id="settings-look" aria-haspopup="dialog">Aa 見た目</button>
       <div class="box">
         <h2>バックアップの書き出し</h2>
         <p>メモと添付をまとめたZIPを作り、「ファイル」などに保存します。暗号化されないため、保管場所にご注意ください。</p>

@@ -1,14 +1,14 @@
 // 新版は全ファイルを取り込めたらすぐ交代する。開いている画面の再読み込みは、こちらからは行わない。
 // 画面を閉じるのを待つと、再読み込みしても旧版が出続ける。
-const VERSION = "0.2.10";
+const VERSION = "0.2.11";
 // node tests/prepare-release.mjs 版番号 で、参照先と配信する一式の検査値をそろえる。
-const CHECKSUM = "76699f75164ba8614b7928ff7d24baa545ee0455428742e6a366e55665792cac";
+const CHECKSUM = "8b1774d18d3c3d9cf82cb93bd4c06af3a4162d6022a6becb40b456b4a2d669d2";
 const scope = self.registration.scope;
 const cacheName = "konmemo-" + scope + CHECKSUM + "-" + VERSION;
 const paths = [
   "./index.html", "./style.css", "./manifest.webmanifest", "./petals.svg",
   "./icons/sakura-180.png", "./icons/sakura-192.png", "./icons/sakura-512.png",
-  "./js/app.js", "./js/ui.js", "./js/editor.js", "./js/settings.js", "./js/notes.js", "./js/samples.js",
+  "./js/app.js", "./js/gallery.js", "./js/ui.js", "./js/editor.js", "./js/settings.js", "./js/notes.js", "./js/samples.js",
   "./js/db.js", "./js/audio.js", "./js/drawing.js", "./js/media.js",
   "./js/backup.js", "./js/model.js", "./js/zip.js", "./js/restore.js", "./js/wait.js", "./js/look.js",
 ];

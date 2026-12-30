@@ -49,7 +49,7 @@ export function setupLook(doc = document, storage = () => localStorage) {
         "" : "この環境では設定を保存できません。開き直すと元に戻ります。";
     };
   }
-  for (const id of ["look-open", "editor-look"]) doc.getElementById(id).onclick = () => dialog.showModal();
+  for (const id of ["look-open", "editor-look", "settings-look"]) doc.getElementById(id).onclick = () => dialog.showModal();
   doc.getElementById("look-close").onclick = () => dialog.close();
   apply();
 }
