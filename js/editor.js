@@ -1,10 +1,10 @@
-import { read, saveMemo } from "./db.js";
-import { prepareMedia } from "./media.js";
-import { bodyOf, linksIn, withMedia, withText } from "./notes.js";
-import { record } from "./audio.js";
-import { openDrawing } from "./drawing.js";
-import { byId, dateLabel, element, attachURL, clearMedia, problem, view } from "./ui.js";
-import { watchSlow, slowMessage } from "./wait.js";
+import { read, saveDeletion, saveMemo } from "./db.js?v=0.2.10";
+import { prepareMedia } from "./media.js?v=0.2.10";
+import { bodyOf, linksIn, withMedia, withText } from "./notes.js?v=0.2.10";
+import { record } from "./audio.js?v=0.2.10";
+import { openDrawing } from "./drawing.js?v=0.2.10";
+import { byId, dateLabel, element, attachURL, clearMedia, confirmDelete, problem, view } from "./ui.js?v=0.2.10";
+import { watchSlow, slowMessage } from "./wait.js?v=0.2.10";
 
 export function createEditor(db, back) {
   const field = byId("body");
@@ -12,8 +12,8 @@ export function createEditor(db, back) {
   const warning = byId("save-problem");
   const retry = byId("retry");
   const media = byId("media");
-  const buttons = ["editor-back", "photo", "record", "draw"].map(byId);
-  let memo, timer, saving, composing = false, dirty = false;
+  const buttons = ["editor-back", "memo-delete", "photo", "record", "draw"].map(byId);
+  let memo, timer, saving, composing = false, dirty = false, working = false;
   const additions = [];
 
   function showLinks() {
@@ -27,6 +27,13 @@ export function createEditor(db, back) {
     byId("links").replaceChildren(...links);
   }
 
+  function watchSave(work, stage) {
+    return watchSlow(work, late => {
+      warning.textContent = slowMessage(stage, "、画面を閉じる前に本文を控えてください。");
+      warning.hidden = !late;
+    });
+  }
+
   // 保存中にも入力できる。保存に失敗した添付は次の試行までメモリに残す。
   async function drain() {
     while (dirty) {
@@ -34,11 +41,7 @@ export function createEditor(db, back) {
       const batch = additions.slice();
       if (!composing) status.textContent = "保存中…";
       try {
-        // 閉じると未保存の文字が消える恐れがあるので、保存中は別の案内にする。
-        await watchSlow(saveMemo(db, current, batch), late => {
-          warning.textContent = slowMessage("自動保存", "、画面を閉じる前に本文を控えてください。");
-          warning.hidden = !late;
-        });
+        await watchSave(saveMemo(db, current, batch), "自動保存");
       } catch (error) {
         status.textContent = "未保存";
         warning.textContent = "保存できません。画面を閉じずに再試行してください。 " + error.message;
@@ -55,7 +58,7 @@ export function createEditor(db, back) {
 
   function flush() {
     clearTimeout(timer);
-    if (!memo) return Promise.resolve(true);
+    if (!memo || !dirty) return Promise.resolve(true);
     if (!saving) saving = drain().finally(() => { saving = null; });
     return saving;
   }
@@ -81,8 +84,8 @@ export function createEditor(db, back) {
   document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
   window.addEventListener("pagehide", flush);
 
-  function appendMedia(item) {
-    if (!item?.blob?.size || item.memoId !== memo.id) {
+  function appendMedia(item, block) {
+    if (!item?.blob?.size || item.memoId !== memo.id || item.id !== block.att || item.kind !== block.type) {
       media.append(element("p", "添付を開けません。バックアップからの読み込みを試してください。"));
       return;
     }
@@ -96,7 +99,56 @@ export function createEditor(db, back) {
     }
     node.onerror = () => problem(new Error("添付を表示・再生できません。添付ID " + item.id));
     attachURL(node, item.blob);
-    media.append(node);
+    if (item.kind !== "photo") {
+      media.append(node);
+      return;
+    }
+    const figure = element("figure");
+    const remove = element("button", "この写真を削除", "danger-text");
+    remove.type = "button";
+    remove.disabled = working;
+    remove.setAttribute("aria-haspopup", "dialog");
+    remove.onclick = () => confirmAndDelete({ block, node, figure });
+    figure.append(node, remove);
+    media.append(figure);
+  }
+
+  function confirmAndDelete(photo) {
+    return busy(async () => {
+      const agreed = await confirmDelete(photo ? {
+        title: "この写真を削除する？",
+        text: "本文とほかの添付は残ります。この写真はゴミ箱から戻せません。",
+        ok: "写真を削除",
+        image: photo.node.src,
+      } : {
+        title: "このメモを削除する？",
+        text: "添付も一緒にゴミ箱へ移します。ギャラリーの下の「ゴミ箱」から戻せます。",
+        ok: "ゴミ箱へ移す",
+      });
+      if (!agreed) return;
+      field.readOnly = true;
+      try {
+        if (!await flush()) return;
+        // 削除は自動保存の再試行に含めない。保存が確定するまで本文・写真・表示を保つ。
+        status.textContent = "保存中…";
+        try {
+          memo = await watchSave(saveDeletion(db, memo, photo?.block), "削除の保存");
+        } catch (error) {
+          status.textContent = "削除を中止";
+          throw new Error((photo ? "写真を削除できませんでした。" : "メモをゴミ箱へ移せませんでした。") + error.message);
+        }
+        if (photo) {
+          photo.figure.remove();
+          URL.revokeObjectURL(photo.node.src);
+          status.textContent = "保存済み";
+        } else {
+          await leave();
+          byId("gallery-status").textContent = "メモをゴミ箱へ移しました";
+        }
+      } finally {
+        field.readOnly = false;
+      }
+    });
   }
 
   async function add(kind, source, meta) {
@@ -104,34 +156,47 @@ export function createEditor(db, back) {
     memo = withMedia(memo, item);
     additions.push(item);
     dirty = true;
-    appendMedia(item.attachment);
+    appendMedia(item.attachment, memo.blocks.at(-1));
     await flush();
   }
 
   async function busy(work) {
-    for (const button of buttons) button.disabled = true;
+    if (working) return;
+    working = true;
+    function setDisabled(disabled) {
+      for (const button of buttons) button.disabled = disabled;
+      for (const button of media.querySelectorAll("figure button")) button.disabled = disabled;
+    }
+    setDisabled(true);
     problem(null);
     try {
       await work();
     } catch (error) {
       problem(error);
     } finally {
-      for (const button of buttons) button.disabled = false;
+      working = false;
+      setDisabled(false);
     }
+  }
+
+  async function leave() {
+    await back();
+    clearMedia(media);
+    memo = null;
+    field.value = "";
   }
 
   byId("editor-back").onclick = () => busy(async () => {
     field.readOnly = true;
     try {
       if (!await flush()) return;
-      await back();
-      clearMedia(media);
-      memo = null;
-      field.value = "";
+      await leave();
     } finally {
       field.readOnly = false;
     }
   });
+  byId("memo-delete").onclick = () => confirmAndDelete();
+  byId("memo-delete").disabled = false;
   byId("photo").onclick = () => byId("photos-input").click();
   byId("photos-input").onchange = event => {
     const files = Array.from(event.target.files);
@@ -159,7 +224,8 @@ export function createEditor(db, back) {
   });
 
   return async function open(data) {
-    const items = await Promise.all(data.blocks.filter(b => b.att).map(b => read(db, "attachments", b.att)));
+    const blocks = data.blocks.filter(b => b.att);
+    const items = await Promise.all(blocks.map(b => read(db, "attachments", b.att)));
     memo = data;
     composing = dirty = false;
     field.value = bodyOf(memo);
@@ -167,7 +233,7 @@ export function createEditor(db, back) {
     status.textContent = "保存済み";
     warning.hidden = retry.hidden = true;
     showLinks();
-    for (const item of items) appendMedia(item);
+    items.forEach((item, i) => appendMedia(item, blocks[i]));
     view("editor");
     if (!memo.blocks.length) field.focus();
   };

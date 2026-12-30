@@ -18,6 +18,22 @@ export function withMedia(memo, { attachment }) {
   return { ...memo, blocks: [...memo.blocks, block], updatedAt: Date.now() };
 }
 
+// 同じ写真を複数箇所で使うバックアップでも、選んだ位置だけを外す。
+export function withoutMedia(memo, id, selected = memo.blocks.find(block => block.att === id)) {
+  return { ...memo, blocks: memo.blocks.filter(block => block !== selected), updatedAt: Date.now() };
+}
+
+// 削除はゴミ箱へ移すだけ。本文と添付は残すので、戻せる。
+export function toTrash(memo) {
+  const now = Date.now();
+  return { ...memo, deletedAt: now, updatedAt: now };
+}
+
+export function fromTrash(memo) {
+  const { deletedAt, ...rest } = memo;
+  return { ...rest, updatedAt: Date.now() };
+}
+
 export function titleOf(text) {
   return text.trimStart().split(/\r?\n/, 1)[0].trim() || "無題";
 }

@@ -1,6 +1,7 @@
-import { buildBackup, importBackup } from "./backup.js";
-import { thumbnail } from "./media.js";
-import { watchRestore } from "./restore.js";
+import { buildBackup, importBackup } from "./backup.js?v=0.2.10";
+import { thumbnail } from "./media.js?v=0.2.10";
+import { toTrash, withoutMedia } from "./notes.js?v=0.2.10";
+import { watchRestore } from "./restore.js?v=0.2.10";
 
 const dataStores = ["memos", "tags", "attachments"];
 
@@ -104,10 +105,11 @@ export function snapshot(db, watch) {
 }
 
 // 復元の準備中に別画面で保存された場合は、古い判定で書き込まない。
-function write(db, { memos, attachments = [], thumbnails = [], tags = [] }, mode, expected, watch) {
+function write(db, { memos, attachments = [], thumbnails = [], tags = [], removals = [], before }, mode, expected, watch) {
   const stores = ["memos", "settings"];
-  if (attachments.length) stores.push("attachments");
-  if (thumbnails.length) stores.push("thumbnails");
+  const kept = mode === "edit" && memos.some(memo => memo.blocks.some(block => block.att));
+  if (attachments.length || removals.length || kept) stores.push("attachments");
+  if (thumbnails.length || removals.length) stores.push("thumbnails");
   if (tags.length) stores.push("tags");
   return transaction(db, stores, "readwrite", (store, track) => {
     function writeRows() {
@@ -115,6 +117,39 @@ function write(db, { memos, attachments = [], thumbnails = [], tags = [] }, mode
       for (const row of tags) track(store("tags").add(row));
       for (const row of attachments) track(store("attachments")[mode === "restore" ? "put" : "add"](row));
       for (const row of thumbnails) track(store("thumbnails").put(row));
+      for (const id of removals) {
+        // 復元などで同じIDが別の添付に使われていたら、変更全体を取り消す。
+        const item = store("attachments").get(id);
+        track(item, () => {
+          if (item.result?.kind !== "photo" || item.result.memoId !== memos[0].id ||
+              memos[0].blocks.some(block => block.att === id)) {
+            throw new Error("写真の状態が変わりました。メモを開き直してください。");
+          }
+          track(store("attachments").delete(id));
+          track(store("thumbnails").delete(id));
+          track(store("settings").put(true, "removed:" + id));
+        });
+      }
+      if (mode === "edit") memos.forEach(dropRemoved);
+    }
+    // 別の画面に残った古い内容が、削除済みの添付を指したまま保存されると書き出せなくなる。
+    // 削除の印があり、実体もない参照だけを外す。欠けただけの添付は復旧できるよう残す。
+    function dropRemoved(memo) {
+      const added = new Set(attachments.map(row => row.id));
+      let blocks = memo.blocks;
+      for (const { att } of memo.blocks) {
+        if (!att || added.has(att) || removals.includes(att)) continue;
+        const mark = store("settings").get("removed:" + att);
+        track(mark, () => {
+          if (!mark.result) return;
+          const current = store("attachments").get(att);
+          track(current, () => {
+            if (current.result?.memoId === memo.id) return;
+            blocks = blocks.filter(block => block.att !== att);
+            track(store("memos").put({ ...memo, blocks }));
+          });
+        });
+      }
     }
     const revision = store("settings").get("revision");
     track(revision, () => {
@@ -125,17 +160,37 @@ function write(db, { memos, attachments = [], thumbnails = [], tags = [] }, mode
       if (mode === "restore") writeRows();
       track(store("settings").put(current + 1, "revision"));
     });
-    // 通常の自動保存は従来どおり、その場でリクエストを発行する。
-    if (mode !== "restore") writeRows();
+    // 確認中に別の画面で変わった本文や添付を、削除前の古い内容で上書きしない。
+    if (before) {
+      const saved = store("memos").get(before.id);
+      track(saved, () => {
+        if (JSON.stringify(saved.result) !== JSON.stringify(before)) {
+          throw new Error("メモが変更されました。ギャラリーから開き直してください。");
+        }
+        writeRows();
+      });
+    } else if (mode !== "restore") writeRows();
   }, watch);
 }
 
-export function saveMemo(db, memo, additions = [], create = false) {
+export function saveMemo(db, memo, additions = [], create = false, removals = []) {
   return write(db, {
     memos: [memo],
     attachments: additions.map(item => item.attachment),
     thumbnails: additions.flatMap(item => item.preview ? [item.preview] : []),
+    removals,
   }, create ? "create" : "edit");
+}
+
+// 確認した変更だけを1回のトランザクションで保存し、確定した内容を返す。
+export async function saveDeletion(db, memo, photo) {
+  if (photo && (photo.type !== "photo" || !memo.blocks.includes(photo))) {
+    throw new Error("写真が見つかりません。メモを開き直してください。");
+  }
+  const next = photo ? withoutMedia(memo, photo.att, photo) : toTrash(memo);
+  const removals = photo && !next.blocks.some(block => block.att === photo.att) ? [photo.att] : [];
+  await write(db, { memos: [next], removals, before: memo }, "edit");
+  return next;
 }
 
 export async function exportDatabase(db) {

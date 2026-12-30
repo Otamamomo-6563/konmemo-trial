@@ -16,7 +16,7 @@
 }
 * { box-sizing: border-box }
 /* 背景に散る花びら。文字やカードより後ろに置き、操作は素通しする */
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url("./petals.svg") 0 0 / 390px 640px repeat }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url("./petals.svg?v=0.2.10") 0 0 / 390px 640px repeat }
 [hidden] { display: none !important }
 body, h1, h2, p { margin: 0 }
 h1 { font-size: 1.55rem; letter-spacing: .03em }

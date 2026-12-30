@@ -17,6 +17,33 @@ export function problem(error) {
   box.hidden = !error;
 }
 
+// 削除の前に必ず通す。最初の選択と Esc は「やめる」。
+export function confirmDelete({ title, text, ok, image }) {
+  const dialog = byId("confirm"), picture = byId("confirm-image");
+  const yes = byId("confirm-yes"), no = byId("confirm-no");
+  byId("confirm-title").textContent = title;
+  byId("confirm-text").textContent = text;
+  yes.textContent = ok;
+  picture.hidden = !image;
+  if (image) picture.src = image;
+  return new Promise(resolve => {
+    // ボタン操作はその場で確定する。close の通知が遅れても処理を止めず、次の確認に持ち越さない。
+    let finished = false;
+    function finish(agreed) {
+      if (finished) return;
+      finished = true;
+      if (dialog.open) dialog.close();
+      picture.removeAttribute("src");
+      resolve(agreed);
+    }
+    yes.onclick = () => finish(true);
+    no.onclick = () => finish(false);
+    dialog.onclose = () => { if (!dialog.open) finish(false); };
+    dialog.showModal();
+    no.focus();
+  });
+}
+
 export function view(id) {
   for (const section of ["gallery", "settings", "editor"]) {
     byId(section).hidden = id !== section;
