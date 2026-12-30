@@ -1,5 +1,6 @@
-// 新版は既存の画面をすべて閉じた後で有効にする。編集画面の再読み込みは行わない。
-const VERSION = "0.2.7";
+// 新版は全ファイルを取り込めたらすぐ交代する。開いている画面の再読み込みは、こちらからは行わない。
+// 画面を閉じるのを待つと、再読み込みしても旧版が出続ける。
+const VERSION = "0.2.8";
 const scope = self.registration.scope;
 const cacheName = "konmemo-" + scope + VERSION;
 const paths = [
@@ -14,7 +15,7 @@ const assets = new Set(paths.map(path => new URL(path, scope).href));
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
     cache.addAll([...assets].map(url => new Request(url, { cache: "reload" })))
-  ));
+  ).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));

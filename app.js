@@ -136,11 +136,21 @@ async function start() {
 async function offline() {
   const label = byId("offline");
   try {
-    const registration = await navigator.serviceWorker.register("./sw.js");
+    // 新版に交代しても、この画面は旧版のまま。一覧で押した時だけ読み直す(編集中は勝手に変えない)。
+    let controlled = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (controlled) byId("update").hidden = false;
+      controlled = true;
+    });
+    byId("update-apply").onclick = () => location.reload();
+    const registration = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+    // ホーム画面のアプリは裏から戻るだけでは読み直さないので、戻った時にも新版を確かめる。
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") registration.update().catch(() => {});
+    });
     function check() {
       if (registration.active) {
-        label.textContent = registration.waiting ?
-          "更新があります。すべての画面を閉じて開き直すと反映されます" : "オフラインで起動できます";
+        label.textContent = "オフラインで起動できます";
       } else if (!registration.installing && !registration.waiting) {
         label.textContent = "オフラインの準備ができません。接続を確認して開き直してください";
       }

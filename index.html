@@ -30,7 +30,7 @@
       <header class="bar">
         <img class="brand" alt="" src="./icons/icon-192.png" width="40" height="40">
         <h1 id="app-title">花びらメモ</h1>
-        <span class="version">v0.2.7</span>
+        <span class="version">v0.2.8</span>
         <button class="plain push" id="settings-open" disabled><svg><use href="#gear"/></svg>設定</button>
       </header>
       <div class="gallery-top">
@@ -39,6 +39,10 @@
         <div id="sample-place"></div>
       </div>
       <p id="gallery-status" class="hint" role="status"></p>
+      <div id="update" class="row" role="status" hidden>
+        <span class="hint">新しい版の準備ができました。</span>
+        <button class="soft" id="update-apply">新しい版にする</button>
+      </div>
       <div id="empty" hidden>
         <svg class="illustration" viewBox="0 0 264 178" aria-hidden="true">
           <g transform="rotate(-13 93 86)">
