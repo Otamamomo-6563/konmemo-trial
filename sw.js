@@ -1,6 +1,6 @@
 // 新版は全ファイルを取り込めたらすぐ交代する。開いている画面の再読み込みは、こちらからは行わない。
 // 画面を閉じるのを待つと、再読み込みしても旧版が出続ける。
-const VERSION = "0.2.8";
+const VERSION = "0.2.9";
 const scope = self.registration.scope;
 const cacheName = "konmemo-" + scope + VERSION;
 const paths = [

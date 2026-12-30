@@ -1,0 +1,222 @@
+import { buildBackup, importBackup } from "./backup.js";
+import { thumbnail } from "./media.js";
+import { toTrash, withoutMedia } from "./notes.js";
+import { watchRestore } from "./restore.js";
+
+const dataStores = ["memos", "tags", "attachments"];
+
+export function openDatabase(name = "konmemo") {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(name, 1);
+    request.onupgradeneeded = () => {
+      for (const store of [...dataStores, "thumbnails"]) {
+        request.result.createObjectStore(store, { keyPath: "id" });
+      }
+      request.result.createObjectStore("settings");
+    };
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
+  });
+}
+
+// リクエスト発行時の同期例外でも、先に発行した書き込みまで取り消す。
+function transaction(db, stores, mode, work, watch) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(stores, mode);
+    if (watch) watch.saving = mode === "readwrite";
+    let failure, result;
+    const abort = error => {
+      failure = error;
+      try {
+        tx.abort();
+      } catch {
+        // 確定処理に入っていると中断できない。取り消し済みとは扱わない。
+        reject(error);
+      }
+    };
+    const cancel = () => abort(new Error("読み込みを中断しました"));
+    watch?.signal.addEventListener("abort", cancel, { once: true });
+    const finish = () => {
+      if (!watch) return;
+      watch.signal.removeEventListener("abort", cancel);
+      watch.saving = false;
+    };
+    tx.onabort = () => {
+      finish();
+      reject(failure ?? tx.error ?? new Error("端末のデータ処理が中断されました"));
+    };
+    tx.oncomplete = () => {
+      if (watch && !watch.tick()) return;
+      finish();
+      try {
+        resolve(result?.());
+      } catch (error) {
+        reject(error);
+      }
+    };
+    // 1件ずつの完了も進捗。期限切れ後は revision の応答からも書き込ませない。
+    function track(request, done) {
+      if (!watch && !done) return request;
+      request.onsuccess = () => {
+        if (failure || (watch && !watch.tick())) return;
+        try {
+          done?.();
+        } catch (error) {
+          abort(error);
+        }
+      };
+      return request;
+    }
+    try {
+      result = work(name => tx.objectStore(name), track);
+    } catch (error) {
+      abort(error);
+    }
+  });
+}
+
+export function read(db, name, id) {
+  return transaction(db, [name], "readonly", store => {
+    const request = id === undefined ? store(name).getAll() : store(name).get(id);
+    return () => request.result;
+  });
+}
+
+export function markExported(db, timestamp) {
+  return transaction(db, ["settings"], "readwrite", store => {
+    store("settings").put(timestamp, "lastExportedAt");
+  });
+}
+
+// メモ・タグ・添付を同じ時点で読む。設定、縮小画像はZIPには含めない。
+export function snapshot(db, watch) {
+  return transaction(db, [...dataStores, "settings"], "readonly", (store, track) => {
+    const requests = dataStores.map(name => [name, track(store(name).getAll())]);
+    const revision = track(store("settings").get("revision"));
+    return () => ({
+      ...Object.fromEntries(requests.map(([name, req]) => [name, req.result])),
+      revision: revision.result ?? 0,
+    });
+  }, watch);
+}
+
+// 復元の準備中に別画面で保存された場合は、古い判定で書き込まない。
+function write(db, { memos, attachments = [], thumbnails = [], tags = [], removals = [], before }, mode, expected, watch) {
+  const stores = ["memos", "settings"];
+  const kept = mode === "edit" && memos.some(memo => memo.blocks.some(block => block.att));
+  if (attachments.length || removals.length || kept) stores.push("attachments");
+  if (thumbnails.length || removals.length) stores.push("thumbnails");
+  if (tags.length) stores.push("tags");
+  return transaction(db, stores, "readwrite", (store, track) => {
+    function writeRows() {
+      for (const row of memos) track(store("memos")[mode === "edit" ? "put" : "add"](row));
+      for (const row of tags) track(store("tags").add(row));
+      for (const row of attachments) track(store("attachments")[mode === "restore" ? "put" : "add"](row));
+      for (const row of thumbnails) track(store("thumbnails").put(row));
+      for (const id of removals) {
+        // 復元などで同じIDが別の添付に使われていたら、変更全体を取り消す。
+        const item = store("attachments").get(id);
+        track(item, () => {
+          if (item.result?.kind !== "photo" || item.result.memoId !== memos[0].id ||
+              memos[0].blocks.some(block => block.att === id)) {
+            throw new Error("写真の状態が変わりました。メモを開き直してください。");
+          }
+          track(store("attachments").delete(id));
+          track(store("thumbnails").delete(id));
+          track(store("settings").put(true, "removed:" + id));
+        });
+      }
+      if (mode === "edit") memos.forEach(dropRemoved);
+    }
+    // 別の画面に残った古い内容が、削除済みの添付を指したまま保存されると書き出せなくなる。
+    // 削除の印があり、実体もない参照だけを外す。欠けただけの添付は復旧できるよう残す。
+    function dropRemoved(memo) {
+      const added = new Set(attachments.map(row => row.id));
+      let blocks = memo.blocks;
+      for (const { att } of memo.blocks) {
+        if (!att || added.has(att) || removals.includes(att)) continue;
+        const mark = store("settings").get("removed:" + att);
+        track(mark, () => {
+          if (!mark.result) return;
+          const current = store("attachments").get(att);
+          track(current, () => {
+            if (current.result?.memoId === memo.id) return;
+            blocks = blocks.filter(block => block.att !== att);
+            track(store("memos").put({ ...memo, blocks }));
+          });
+        });
+      }
+    }
+    const revision = store("settings").get("revision");
+    track(revision, () => {
+      const current = revision.result ?? 0;
+      if (expected !== undefined && current !== expected) {
+        throw new Error("準備中に端末のメモが変わりました。もう一度読み込んでください");
+      }
+      if (mode === "restore") writeRows();
+      track(store("settings").put(current + 1, "revision"));
+    });
+    // 確認中に別の画面で変わった本文や添付を、削除前の古い内容で上書きしない。
+    if (before) {
+      const saved = store("memos").get(before.id);
+      track(saved, () => {
+        if (JSON.stringify(saved.result) !== JSON.stringify(before)) {
+          throw new Error("メモが変更されました。ギャラリーから開き直してください。");
+        }
+        writeRows();
+      });
+    } else if (mode !== "restore") writeRows();
+  }, watch);
+}
+
+export function saveMemo(db, memo, additions = [], create = false, removals = []) {
+  return write(db, {
+    memos: [memo],
+    attachments: additions.map(item => item.attachment),
+    thumbnails: additions.flatMap(item => item.preview ? [item.preview] : []),
+    removals,
+  }, create ? "create" : "edit");
+}
+
+// 確認した変更だけを1回のトランザクションで保存し、確定した内容を返す。
+export async function saveDeletion(db, memo, photo) {
+  if (photo && (photo.type !== "photo" || !memo.blocks.includes(photo))) {
+    throw new Error("写真が見つかりません。メモを開き直してください。");
+  }
+  const next = photo ? withoutMedia(memo, photo.att, photo) : toTrash(memo);
+  const removals = photo && !next.blocks.some(block => block.att === photo.att) ? [photo.att] : [];
+  await write(db, { memos: [next], removals, before: memo }, "edit");
+  return next;
+}
+
+export async function exportDatabase(db) {
+  return buildBackup(await snapshot(db));
+}
+
+export function restoreDatabase(db, file, showStage) {
+  return watchRestore(showStage, async watch => {
+    watch.progress("端末のメモを確認中");
+    const existing = await snapshot(db, watch);
+    watch.progress("ZIPを確認中");
+    return importBackup(file, existing, async plan => {
+      const attachments = [], thumbnails = [];
+      // File.slice の参照を残さない。画像の復号も書き込み開始前に全件終える。
+      for (const item of plan.attachments) {
+        const blob = new Blob([await watch.readBytes(item.blob)], { type: item.blob.type });
+        attachments.push({ ...item, blob });
+      }
+      for (const item of attachments) {
+        if (item.kind === "audio") continue;
+        watch.progress("画像を準備中（" + (thumbnails.length + 1) + "件目）");
+        thumbnails.push({ id: item.id, blob: await thumbnail(item.blob, watch) });
+        watch.progress();
+      }
+      watch.progress("保存中");
+      await write(db, { ...plan, attachments, thumbnails }, "restore", existing.revision, watch);
+    }, watch.readBytes);
+  });
+}

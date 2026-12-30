@@ -113,6 +113,10 @@ main {
 #editor, #settings { max-width: 710px; margin: auto }
 .back { padding-left: 0; gap: .15rem; color: var(--accent) }
 #editor .bar, #settings .bar { min-height: 68px; border: 0 }
+#editor .bar { gap: 6px; padding-block: 8px }
+#editor .bar button { padding-right: .5rem }
+#editor .bar .plain { min-width: 44px; padding-left: .5rem }
+#memo-delete { margin-left: auto }
 .sheet { padding: clamp(15px, 4vw, 32px); gap: 14px; min-height: 65vh }
 #created { text-align: center }
 textarea {

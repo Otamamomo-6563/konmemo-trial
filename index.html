@@ -30,7 +30,7 @@
       <header class="bar">
         <img class="brand" alt="" src="./icons/icon-192.png" width="40" height="40">
         <h1 id="app-title">花びらメモ</h1>
-        <span class="version">v0.2.8</span>
+        <span class="version">v0.2.9</span>
         <button class="plain push" id="settings-open" disabled><svg><use href="#gear"/></svg>設定</button>
       </header>
       <div class="gallery-top">
@@ -87,7 +87,7 @@
         <span id="saved" class="push hint" role="status"></span>
         <button class="soft" id="retry" hidden>再試行</button>
         <button class="plain" id="editor-look" aria-label="見た目を変える">Aa</button>
-        <button class="plain danger-text" id="memo-delete">削除</button>
+        <button class="plain danger-text" id="memo-delete" aria-haspopup="dialog">メモを削除</button>
       </header>
       <p id="save-problem" role="alert" hidden></p>
       <article class="sheet">
@@ -171,12 +171,12 @@
     <button class="primary" id="look-close">とじる</button>
   </dialog>
 
-  <dialog id="confirm" aria-labelledby="confirm-title">
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
     <h2 id="confirm-title"></h2>
     <img id="confirm-image" alt="削除する写真" hidden>
     <p id="confirm-text"></p>
     <div class="row">
-      <button class="soft" id="confirm-no">やめる</button>
+      <button class="soft" id="confirm-no" autofocus>やめる</button>
       <button class="danger" id="confirm-yes">削除する</button>
     </div>
   </dialog>
