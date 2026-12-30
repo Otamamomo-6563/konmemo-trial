@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f7f7f3">
+  <meta name="theme-color" content="#f6f8fc">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>紺メモ</title>
+  <title>花びらメモ</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <link rel="icon" href="./icons/icon-192.png">
@@ -29,8 +29,8 @@
     <section id="gallery" aria-labelledby="app-title">
       <header class="bar">
         <img class="brand" alt="" src="./icons/icon-192.png" width="40" height="40">
-        <h1 id="app-title">紺メモ</h1>
-        <span class="version">v0.2.2</span>
+        <h1 id="app-title">花びらメモ</h1>
+        <span class="version">v0.2.4</span>
         <button class="plain push" id="settings-open" disabled><svg><use href="#gear"/></svg>設定</button>
       </header>
       <div class="gallery-top">
@@ -41,7 +41,7 @@
       <div id="empty" hidden>
         <svg class="illustration" viewBox="0 0 264 178" aria-hidden="true">
           <g transform="rotate(-13 93 86)">
-            <rect x="40" y="25" width="110" height="138" rx="11" fill="#fff" stroke="#d6deda"/>
+            <rect x="40" y="25" width="110" height="138" rx="11" fill="#fff" stroke="#d3dbec"/>
             <clipPath id="scene"><rect x="49" y="34" width="92" height="92" rx="6"/></clipPath>
             <g clip-path="url(#scene)">
               <path fill="#cbe8e7" d="M49 34h92v92H49z"/>
@@ -53,12 +53,16 @@
             <path d="M54 138h60m-60 10h34" stroke="#c5cecf" stroke-width="4" stroke-linecap="round"/>
           </g>
           <g transform="rotate(10 166 83)">
-            <rect x="114" y="15" width="109" height="139" rx="11" fill="#fff" stroke="#d6deda"/>
+            <rect x="114" y="15" width="109" height="139" rx="11" fill="#fff" stroke="#d3dbec"/>
             <path d="M132 39h42" stroke="#1d3a50" stroke-width="7" stroke-linecap="round"/>
-            <path d="M133 60h71m-71 15h58m-58 15h67m-67 15h37" stroke="#d2deda" stroke-width="4" stroke-linecap="round"/>
-            <path d="M136 133c29-42 17 7 29-8s7 19 27-7" fill="none" stroke="#268379" stroke-width="3" stroke-linecap="round"/>
+            <path d="M133 60h71m-71 15h58m-58 15h67m-67 15h37" stroke="#d5dcea" stroke-width="4" stroke-linecap="round"/>
+            <path d="M136 133c29-42 17 7 29-8s7 19 27-7" fill="none" stroke="#2b4a8b" stroke-width="3" stroke-linecap="round"/>
           </g>
-          <path d="m217 14 5-11m9 20 13-8m-10 21h12" fill="none" stroke="#ef905e" stroke-width="4" stroke-linecap="round"/>
+          <path d="m217 14 5-11m9 20 13-8m-10 21h12" fill="none" stroke="#7e93c6" stroke-width="4" stroke-linecap="round"/>
+          <g fill="#eaa3b7">
+            <path d="M30 42q-13-4-12-17 13 1 12 17z"/>
+            <path d="M240 126q4-13 17-12-1 13-17 12z"/>
+          </g>
         </svg>
         <h2>最初のメモを作りましょう</h2>
         <p>右下の「新規メモ」から書き始めるか、<br>見本の4件で保存と復元を試せます。</p>

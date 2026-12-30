@@ -1,5 +1,5 @@
 // 新版は既存の画面をすべて閉じた後で有効にする。編集画面の再読み込みは行わない。
-const VERSION = "0.2.2";
+const VERSION = "0.2.4";
 const scope = self.registration.scope;
 const cacheName = "konmemo-" + scope + VERSION;
 const paths = [
