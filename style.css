@@ -23,7 +23,7 @@
 body::before, .branches { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden }
 body::before {
   content: "";
-  background: url("./petals.svg?v=0.2.11") center / 100% 100% no-repeat,
+  background: url("./petals.svg?v=0.2.12") center / 100% 100% no-repeat,
     radial-gradient(ellipse at 30% 35%, #ffffffa6, transparent 79%),
     linear-gradient(161deg, transparent 55%, color-mix(in srgb, var(--soft) 50%, transparent));
 }

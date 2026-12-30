@@ -18,7 +18,9 @@ export function withMedia(memo, { attachment }) {
   return { ...memo, blocks: [...memo.blocks, block], updatedAt: Date.now() };
 }
 
-// 同じ写真を複数箇所で使うバックアップでも、選んだ位置だけを外す。
+export const isImageKind = kind => kind === "photo" || kind === "drawing";
+
+// 同じ画像を複数箇所で使うバックアップでも、選んだ位置だけを外す。
 export function withoutMedia(memo, id, selected = memo.blocks.find(block => block.att === id)) {
   return { ...memo, blocks: memo.blocks.filter(block => block !== selected), updatedAt: Date.now() };
 }

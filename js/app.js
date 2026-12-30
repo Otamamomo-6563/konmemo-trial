@@ -1,12 +1,12 @@
-import { openDatabase, read, saveMemo, savePinned } from "./db.js?v=0.2.11";
-import { bodyOf, fromTrash, newMemo, titleOf } from "./notes.js?v=0.2.11";
-import { addSamples } from "./samples.js?v=0.2.11";
-import { createEditor } from "./editor.js?v=0.2.11";
-import { createSettings } from "./settings.js?v=0.2.11";
-import { byId, dateLabel, element, problem, view } from "./ui.js?v=0.2.11";
-import { watchSlow, slowMessage } from "./wait.js?v=0.2.11";
-import { createGallery } from "./gallery.js?v=0.2.11";
-import { setupLook } from "./look.js?v=0.2.11";
+import { openDatabase, read, saveMemo, savePinned } from "./db.js?v=0.2.12";
+import { bodyOf, fromTrash, newMemo, titleOf } from "./notes.js?v=0.2.12";
+import { addSamples } from "./samples.js?v=0.2.12";
+import { createEditor } from "./editor.js?v=0.2.12";
+import { createSettings } from "./settings.js?v=0.2.12";
+import { byId, dateLabel, element, problem, view } from "./ui.js?v=0.2.12";
+import { watchSlow, slowMessage } from "./wait.js?v=0.2.12";
+import { createGallery } from "./gallery.js?v=0.2.12";
+import { setupLook } from "./look.js?v=0.2.12";
 
 // 起動中の読み取りが返らない時は、画面の上に段階を出す。返れば消す。
 const waiting = (work, stage) => watchSlow(work, late => problem(late ? new Error(slowMessage(stage)) : null));

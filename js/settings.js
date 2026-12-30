@@ -1,6 +1,6 @@
-import { read, exportDatabase, restoreDatabase, markExported } from "./db.js?v=0.2.11";
-import { byId, dateLabel, problem, view } from "./ui.js?v=0.2.11";
-import { watchSlow, slowMessage } from "./wait.js?v=0.2.11";
+import { read, exportDatabase, restoreDatabase, markExported } from "./db.js?v=0.2.12";
+import { byId, dateLabel, problem, view } from "./ui.js?v=0.2.12";
+import { watchSlow, slowMessage } from "./wait.js?v=0.2.12";
 
 function bytes(value) {
   if (!Number.isFinite(value)) return "不明";

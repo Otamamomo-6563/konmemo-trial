@@ -1,5 +1,5 @@
-import { planImport, validateData } from "./model.js?v=0.2.11";
-import { makeZip, readZip } from "./zip.js?v=0.2.11";
+import { planImport, validateData } from "./model.js?v=0.2.12";
+import { makeZip, readZip } from "./zip.js?v=0.2.12";
 
 const APP = "konmemo";
 const FORMAT = 1;

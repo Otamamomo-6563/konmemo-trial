@@ -1,10 +1,10 @@
-import { read, saveDeletion, saveMemo } from "./db.js?v=0.2.11";
-import { prepareMedia } from "./media.js?v=0.2.11";
-import { bodyOf, linksIn, withMedia, withText } from "./notes.js?v=0.2.11";
-import { record } from "./audio.js?v=0.2.11";
-import { openDrawing } from "./drawing.js?v=0.2.11";
-import { byId, dateLabel, element, attachURL, clearMedia, confirmDelete, problem, view } from "./ui.js?v=0.2.11";
-import { watchSlow, slowMessage } from "./wait.js?v=0.2.11";
+import { read, saveDeletion, saveMemo } from "./db.js?v=0.2.12";
+import { prepareMedia } from "./media.js?v=0.2.12";
+import { bodyOf, isImageKind, linksIn, withMedia, withText } from "./notes.js?v=0.2.12";
+import { record } from "./audio.js?v=0.2.12";
+import { openDrawing } from "./drawing.js?v=0.2.12";
+import { byId, dateLabel, element, attachURL, clearMedia, confirmDelete, problem, view } from "./ui.js?v=0.2.12";
+import { watchSlow, slowMessage } from "./wait.js?v=0.2.12";
 
 export function createEditor(db, back) {
   const field = byId("body");
@@ -85,7 +85,8 @@ export function createEditor(db, back) {
   window.addEventListener("pagehide", flush);
 
   function appendMedia(item, block) {
-    if (!item?.blob?.size || item.memoId !== memo.id || item.id !== block.att || item.kind !== block.type) {
+    if (!item?.blob?.size || item.memoId !== memo.id || item.id !== block.att || item.kind !== block.type ||
+        (!isImageKind(item.kind) && item.kind !== "audio")) {
       media.append(element("p", "添付を開けません。バックアップからの読み込みを試してください。"));
       return;
     }
@@ -94,32 +95,32 @@ export function createEditor(db, back) {
     if (audio) {
       node.controls = true;
       node.preload = "metadata";
-    } else {
-      node.alt = item.kind === "drawing" ? "手書き" : "写真";
     }
     node.onerror = () => problem(new Error("添付を表示・再生できません。添付ID " + item.id));
     attachURL(node, item.blob);
-    if (item.kind !== "photo") {
+    if (audio) {
       media.append(node);
       return;
     }
+    const label = item.kind === "drawing" ? "手書き画像" : "写真";
+    node.alt = label;
     const figure = element("figure");
-    const remove = element("button", "この写真を削除", "danger-text");
+    const remove = element("button", "この" + label + "を削除", "danger-text");
     remove.type = "button";
     remove.disabled = working;
     remove.setAttribute("aria-haspopup", "dialog");
-    remove.onclick = () => confirmAndDelete({ block, node, figure });
+    remove.onclick = () => confirmAndDelete({ block, node, figure, label });
     figure.append(node, remove);
     media.append(figure);
   }
 
-  function confirmAndDelete(photo) {
+  function confirmAndDelete(image) {
     return busy(async () => {
-      const agreed = await confirmDelete(photo ? {
-        title: "この写真を削除する？",
-        text: "本文とほかの添付は残ります。この写真はゴミ箱から戻せません。",
-        ok: "写真を削除",
-        image: photo.node.src,
+      const agreed = await confirmDelete(image ? {
+        title: "この" + image.label + "を削除する？",
+        text: "本文とほかの添付は残ります。この" + image.label + "はゴミ箱から戻せません。",
+        ok: image.label + "を削除",
+        image: image.node.src,
       } : {
         title: "このメモを削除する？",
         text: "添付も一緒にゴミ箱へ移します。ギャラリーの下の「ゴミ箱」から戻せます。",
@@ -129,17 +130,17 @@ export function createEditor(db, back) {
       field.readOnly = true;
       try {
         if (!await flush()) return;
-        // 削除は自動保存の再試行に含めない。保存が確定するまで本文・写真・表示を保つ。
+        // 削除は自動保存の再試行に含めない。保存が確定するまで本文・画像・表示を保つ。
         status.textContent = "保存中…";
         try {
-          memo = await watchSave(saveDeletion(db, memo, photo?.block), "削除の保存");
+          memo = await watchSave(saveDeletion(db, memo, image?.block), "削除の保存");
         } catch (error) {
           status.textContent = "削除を中止";
-          throw new Error((photo ? "写真を削除できませんでした。" : "メモをゴミ箱へ移せませんでした。") + error.message);
+          throw new Error((image ? image.label + "を削除できませんでした。" : "メモをゴミ箱へ移せませんでした。") + error.message);
         }
-        if (photo) {
-          photo.figure.remove();
-          URL.revokeObjectURL(photo.node.src);
+        if (image) {
+          image.figure.remove();
+          URL.revokeObjectURL(image.node.src);
           status.textContent = "保存済み";
         } else {
           await leave();
