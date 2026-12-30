@@ -30,11 +30,12 @@
       <header class="bar">
         <img class="brand" alt="" src="./icons/icon-192.png" width="40" height="40">
         <h1 id="app-title">花びらメモ</h1>
-        <span class="version">v0.2.5</span>
+        <span class="version">v0.2.7</span>
         <button class="plain push" id="settings-open" disabled><svg><use href="#gear"/></svg>設定</button>
       </header>
       <div class="gallery-top">
         <h2>ギャラリー <span id="count"></span></h2>
+        <button class="plain push" id="look-open">Aa 見た目</button>
         <div id="sample-place"></div>
       </div>
       <p id="gallery-status" class="hint" role="status"></p>
@@ -69,6 +70,10 @@
         <button id="samples" class="soft"><svg><use href="#stack"/></svg>見本を作る</button>
       </div>
       <div id="years"></div>
+      <details id="trash" hidden>
+        <summary>ゴミ箱 <span id="trash-count"></span></summary>
+        <ul id="trash-list"></ul>
+      </details>
       <button class="primary floating" id="create" disabled><svg><use href="#pen"/></svg>新規メモ</button>
     </section>
 
@@ -77,6 +82,8 @@
         <button class="back" id="editor-back"><svg><use href="#back"/></svg>ギャラリー</button>
         <span id="saved" class="push hint" role="status"></span>
         <button class="soft" id="retry" hidden>再試行</button>
+        <button class="plain" id="editor-look" aria-label="見た目を変える">Aa</button>
+        <button class="plain danger-text" id="memo-delete">削除</button>
       </header>
       <p id="save-problem" role="alert" hidden></p>
       <article class="sheet">
@@ -126,6 +133,49 @@
       <p id="offline" class="hint" role="status">オフラインの準備中…</p>
     </section>
   </main>
+
+  <dialog id="look" aria-labelledby="look-title">
+    <h2 id="look-title">見た目</h2>
+    <p class="look-sample">花びらメモの見え方です。<br>あいうえお 123</p>
+      <h3>文字の大きさ</h3>
+      <div class="row" role="group" aria-label="文字の大きさ">
+        <button class="choice" data-look="size" data-value="small">小</button>
+        <button class="choice" data-look="size" data-value="normal">標準</button>
+        <button class="choice" data-look="size" data-value="large">大</button>
+        <button class="choice" data-look="size" data-value="xlarge">特大</button>
+      </div>
+      <h3>画面の色</h3>
+      <div class="row" role="group" aria-label="画面の色">
+        <button class="choice" data-look="theme" data-value="navy">紺</button>
+        <button class="choice" data-look="theme" data-value="sakura">さくら</button>
+        <button class="choice" data-look="theme" data-value="lavender">すみれ</button>
+        <button class="choice" data-look="theme" data-value="mint">ミント</button>
+        <button class="choice" data-look="theme" data-value="sora">そら</button>
+      </div>
+      <h3>メモの文字の色</h3>
+      <div class="row" role="group" aria-label="メモの文字の色">
+        <button class="choice" data-look="ink" data-value="navy">紺</button>
+        <button class="choice" data-look="ink" data-value="black">黒</button>
+        <button class="choice" data-look="ink" data-value="brown">茶</button>
+        <button class="choice" data-look="ink" data-value="green">緑</button>
+        <button class="choice" data-look="ink" data-value="blue">青</button>
+        <button class="choice" data-look="ink" data-value="purple">紫</button>
+        <button class="choice" data-look="ink" data-value="rose">赤</button>
+      </div>
+    <p class="hint">すべてのメモに同じ設定を使います。</p>
+    <p id="look-status" class="hint" role="status"></p>
+    <button class="primary" id="look-close">とじる</button>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <img id="confirm-image" alt="削除する写真" hidden>
+    <p id="confirm-text"></p>
+    <div class="row">
+      <button class="soft" id="confirm-no">やめる</button>
+      <button class="danger" id="confirm-yes">削除する</button>
+    </div>
+  </dialog>
 
   <dialog id="recording" aria-label="録音">
     <h2>録音中</h2>

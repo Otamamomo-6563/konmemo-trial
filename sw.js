@@ -1,5 +1,5 @@
 // 新版は既存の画面をすべて閉じた後で有効にする。編集画面の再読み込みは行わない。
-const VERSION = "0.2.5";
+const VERSION = "0.2.7";
 const scope = self.registration.scope;
 const cacheName = "konmemo-" + scope + VERSION;
 const paths = [
@@ -7,7 +7,7 @@ const paths = [
   "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png",
   "./js/app.js", "./js/ui.js", "./js/editor.js", "./js/settings.js", "./js/notes.js", "./js/samples.js",
   "./js/db.js", "./js/audio.js", "./js/drawing.js", "./js/media.js",
-  "./js/backup.js", "./js/model.js", "./js/zip.js", "./js/restore.js", "./js/wait.js",
+  "./js/backup.js", "./js/model.js", "./js/zip.js", "./js/restore.js", "./js/wait.js", "./js/look.js",
 ];
 const assets = new Set(paths.map(path => new URL(path, scope).href));
 

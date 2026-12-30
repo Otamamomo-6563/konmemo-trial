@@ -6,6 +6,7 @@
   --sakura: #eaa3b7;
   --soft: #e7ecf8;
   --line: #dae1ef;
+  --text: #25345a;
   --pad: clamp(16px, 4.8vw, 36px);
   --bottom: env(safe-area-inset-bottom, 0px);
   color: var(--ink);
@@ -69,7 +70,7 @@ main {
 .year h2 {
   position: sticky;
   top: env(safe-area-inset-top);
-  background: #f6f8fcd9;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
   z-index: 1;
   display: flex;
   align-items: center;
@@ -99,7 +100,7 @@ main {
   font-weight: 400;
   font-size: clamp(.84rem, 3vw, .96rem);
   line-height: 1.7;
-  color: #25345a;
+  color: var(--text);
 }
 .excerpt { min-height: 0; margin: 9% 9% 6%; white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden }
 .preview img { margin-top: auto; object-fit: cover; width: 100%; height: 55%; flex-shrink: 0 }
@@ -122,7 +123,8 @@ textarea {
   padding: 0;
   border: 0;
   outline: 0;
-  font-size: 1.08rem;
+  font-size: max(16px, 1.08rem);
+  color: var(--text);
   line-height: 1.8;
 }
 #links:empty, #media:empty, p:empty { display: none }
@@ -159,6 +161,18 @@ textarea {
   border: 1px solid #c4553f;
   overflow-wrap: anywhere;
 }
+.danger { background: #a93428; color: white }
+.danger-text { color: #a93428 }
+#media figure { margin: 12px 0; text-align: right }
+#media figure img { margin: 0 0 4px }
+#confirm img { display: block; max-width: 100%; max-height: 32vh; margin: 14px auto 0; border-radius: 12px }
+#confirm p { margin: 12px 0 18px; color: var(--muted); font-size: .94rem }
+#trash { margin: 32px 0; color: var(--muted) }
+#trash summary { min-height: 44px; cursor: pointer; font-weight: 600 }
+#trash ul { list-style: none; margin: 0; padding: 0 }
+#trash li { display: flex; align-items: center; gap: .65rem; padding: 8px 0; border-top: 1px solid var(--line) }
+#trash li span:first-child { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink) }
+#trash li .date { margin: 0 }
 dialog { border: none; border-radius: 22px; padding: 26px; color: var(--ink); width: min(380px, 94vw); text-align: center }
 dialog::backdrop { background: #0e20386b }
 body:has(dialog[open]) { overflow: hidden }
@@ -187,6 +201,42 @@ canvas {
 .inks button:nth-child(4) { color: #117d61 }
 .inks button:nth-child(5) { color: #336ac5 }
 .inks button:nth-child(6) { color: #8250b0 }
+/* 見た目の選択(js/look.js が html の data-* を切り替える) */
+:root[data-size=small] { font-size: 90% }
+:root[data-size=large] { font-size: 118% }
+:root[data-size=xlarge] { font-size: 136% }
+:root[data-theme=sakura] { --bg: #fff7f9; --ink: #5c2a40; --accent: #a83e66; --soft: #fde5ec; --line: #f3d3de; --muted: #76505f }
+:root[data-theme=lavender] { --bg: #f9f7fd; --ink: #38285c; --accent: #62459c; --soft: #ebe5f8; --line: #ded5f0; --muted: #5a4f74 }
+:root[data-theme=mint] { --bg: #f4fbf8; --ink: #17443a; --accent: #22705b; --soft: #dcf1e9; --line: #cfe6dd; --muted: #46655c }
+:root[data-theme=sora] { --bg: #f4fafe; --ink: #123b57; --accent: #17648f; --soft: #deeffa; --line: #cfe3f1; --muted: #44606f }
+:root[data-ink=black] { --text: #1a1a1a }
+:root[data-ink=brown] { --text: #6b4032 }
+:root[data-ink=green] { --text: #1f5e4a }
+:root[data-ink=blue] { --text: #1f4f9c }
+:root[data-ink=purple] { --text: #62408c }
+:root[data-ink=rose] { --text: #a02f4c }
+[data-look=ink][data-value=navy] { color: #25345a }
+[data-look=ink][data-value=black] { color: #1a1a1a }
+[data-look=ink][data-value=brown] { color: #6b4032 }
+[data-look=ink][data-value=green] { color: #1f5e4a }
+[data-look=ink][data-value=blue] { color: #1f4f9c }
+[data-look=ink][data-value=purple] { color: #62408c }
+[data-look=ink][data-value=rose] { color: #a02f4c }
+[data-look=theme][data-value=navy]::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #2b4a8b }
+[data-look=theme][data-value=sakura]::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #a83e66 }
+[data-look=theme][data-value=lavender]::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #62459c }
+[data-look=theme][data-value=mint]::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #22705b }
+[data-look=theme][data-value=sora]::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #17648f }
+#look h3 { margin: 16px 0 6px; font-size: .9rem }
+#look .row { gap: 6px }
+#look .choice { padding-inline: .7rem; box-shadow: inset 0 0 0 1px var(--line) }
+#look .choice[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--accent) }
+#look .hint { margin: 12px 0 }
+/* 大きい文字でも、ボタンの言葉は途中で折らず、入らない時は次の行へ送る */
+.bar { flex-wrap: wrap }
+.bar button { white-space: nowrap }
+.tools button { white-space: nowrap; font-size: min(.94rem, 4.4vw) }
+.look-sample { margin-top: 12px; padding: 10px; background: white; border: 1px solid var(--line); border-radius: 12px; color: var(--text); font-size: 1.08rem }
 @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
 @media (min-width: 900px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
 @media (max-width: 380px) {
