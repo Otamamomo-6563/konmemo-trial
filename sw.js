@@ -1,8 +1,8 @@
 // 新版は全ファイルを取り込めたらすぐ交代する。開いている画面の再読み込みは、こちらからは行わない。
 // 画面を閉じるのを待つと、再読み込みしても旧版が出続ける。
-const VERSION = "0.2.12";
+const VERSION = "0.2.13";
 // node tests/prepare-release.mjs 版番号 で、参照先と配信する一式の検査値をそろえる。
-const CHECKSUM = "8c486cffc428ccc1e46a151194ebb6af058c49f9a9e3d5332c895a478f599eb9";
+const CHECKSUM = "25ebc45b571b8701b7b28bdea978f2ac33509c8fe22290ab54c37b6139f4f44d";
 const scope = self.registration.scope;
 const cacheName = "konmemo-" + scope + CHECKSUM + "-" + VERSION;
 const paths = [

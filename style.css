@@ -23,7 +23,7 @@
 body::before, .branches { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden }
 body::before {
   content: "";
-  background: url("./petals.svg?v=0.2.12") center / 100% 100% no-repeat,
+  background: url("./petals.svg?v=0.2.13") center / 100% 100% no-repeat,
     radial-gradient(ellipse at 30% 35%, #ffffffa6, transparent 79%),
     linear-gradient(161deg, transparent 55%, color-mix(in srgb, var(--soft) 50%, transparent));
 }
@@ -107,7 +107,7 @@ textarea {
 #links a { display: block; color: var(--accent); overflow-wrap: anywhere; padding: 9px 0; text-underline-offset: .2em }
 #links a::before { content: "↗ "; display: inline-block; margin-right: .5rem }
 #media img, #media audio { display: block; width: 100%; margin: 12px 0; border-radius: 12px }
-#media audio { min-height: 48px }
+#media audio, #confirm-audio { min-height: 48px; min-width: 0; width: 100% }
 .tools {
   left: 50%;
   transform: translateX(-50%);
@@ -147,8 +147,9 @@ textarea {
 .danger { background: #a93428; color: white }
 .danger-text { color: #a93428 }
 #media figure { margin: 12px 0; text-align: right }
-#media figure img { margin: 0 0 4px }
+#media figure img, #media figure audio { margin: 0 0 4px }
 #confirm img { display: block; max-width: 100%; max-height: 32vh; margin: 14px auto 0; border-radius: 12px }
+#confirm-audio { display: block; margin-top: 14px }
 #confirm p { margin: 12px 0 18px; color: var(--muted); font-size: .94rem }
 #trash { margin: 32px 0; color: var(--muted) }
 #trash summary { min-height: 44px; cursor: pointer; font-weight: 600 }
@@ -567,6 +568,19 @@ canvas {
   .tabs button { font-size: .88rem }
 }
 @media (min-width: 940px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
+/* 小さい画面では下の帯を薄くし、タップできる高さとホームバーの余白は保つ。 */
+@media (max-width: 659px) {
+  :root { --nav: max(56px, 3.4rem); --action-height: max(64px, 3.85rem) }
+  .floating { min-height: 46px; padding: .62em 1.32em; gap: .48em; font-size: .94rem }
+  .floating svg:first-child { width: 1.42em; height: 1.42em }
+  .compose > svg { width: clamp(132px, 39vw, 202px); top: 9% }
+  .tabs button { padding: 3px 0 6px; gap: .16rem }
+  .tabs svg { width: 1.27rem; height: 1.2rem }
+  .tabs button:first-child svg { width: 1.7rem }
+  .tabs button[aria-current]::after { bottom: 3px }
+  .tools { bottom: calc(12px + var(--bottom)); padding-block: 4px }
+  .tools button svg { width: 1.15rem; height: 1.15rem }
+}
 @media (max-width: 380px) {
   .bar { gap: 6px }
   h1 { font-size: 1.27rem }
@@ -593,7 +607,7 @@ canvas {
   .branches svg:first-child { top: -28px }
 }
 @media (max-height: 660px) {
-  :root { --action-height: max(62px, 3.5rem) }
+  :root { --action-height: max(56px, 3.5rem) }
   .branches svg:first-child { width: 97px; top: -20px; opacity: .33 }
   .masthead { padding-block: 19px 14px }
   #empty { margin-top: 8px }

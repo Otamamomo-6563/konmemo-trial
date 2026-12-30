@@ -1,6 +1,6 @@
-import { bodyOf, durationLabel, groupByYear, linksIn, titleOf } from "./notes.js?v=0.2.12";
-import { read } from "./db.js?v=0.2.12";
-import { attachURL, byId, clearMedia, element, problem } from "./ui.js?v=0.2.12";
+import { bodyOf, durationLabel, groupByYear, linksIn, titleOf } from "./notes.js?v=0.2.13";
+import { read } from "./db.js?v=0.2.13";
+import { attachURL, byId, clearMedia, element, problem } from "./ui.js?v=0.2.13";
 
 const kinds = new Map([["text", "テキスト"], ["photo", "写真"], ["drawing", "手書き"], ["audio", "録音"], ["link", "リンク"]]);
 export const searchKey = text => text.trim().normalize("NFKC").toLowerCase();

@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#f7f9ff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>花びらメモ</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=0.2.12">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/sakura-180.png?v=0.2.12">
-  <link rel="icon" href="./icons/sakura-192.png?v=0.2.12">
-  <link rel="stylesheet" href="./style.css?v=0.2.12">
-  <script type="module" src="./js/app.js?v=0.2.12"></script>
+  <link rel="manifest" href="./manifest.webmanifest?v=0.2.13">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/sakura-180.png?v=0.2.13">
+  <link rel="icon" href="./icons/sakura-192.png?v=0.2.13">
+  <link rel="stylesheet" href="./style.css?v=0.2.13">
+  <script type="module" src="./js/app.js?v=0.2.13"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -205,7 +205,7 @@
       <header class="bar">
         <button class="back" id="settings-back"><svg><use href="#back"/></svg>ギャラリー</button>
         <h1 class="push" id="settings-title">設定</h1>
-        <span class="version">v0.2.12</span>
+        <span class="version">v0.2.13</span>
       </header>
       <button class="plain" id="settings-look" aria-haspopup="dialog">Aa 見た目</button>
       <div class="box">
@@ -274,6 +274,7 @@
   <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
     <h2 id="confirm-title"></h2>
     <img id="confirm-image" alt="削除する画像" hidden>
+    <audio id="confirm-audio" aria-label="削除する音声" controls preload="metadata" hidden></audio>
     <p id="confirm-text"></p>
     <div class="row">
       <button type="button" class="soft" id="confirm-no" autofocus>やめる</button>

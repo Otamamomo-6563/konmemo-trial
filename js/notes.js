@@ -19,8 +19,16 @@ export function withMedia(memo, { attachment }) {
 }
 
 export const isImageKind = kind => kind === "photo" || kind === "drawing";
+export const isMediaKind = kind => isImageKind(kind) || kind === "audio";
 
-// 同じ画像を複数箇所で使うバックアップでも、選んだ位置だけを外す。
+export function mediaLabel(kind) {
+  if (kind === "audio") return "音声";
+  if (kind === "drawing") return "手書き画像";
+  if (kind === "photo") return "写真";
+  return "添付";
+}
+
+// 同じ添付を複数箇所で使うバックアップでも、選んだ位置だけを外す。
 export function withoutMedia(memo, id, selected = memo.blocks.find(block => block.att === id)) {
   return { ...memo, blocks: memo.blocks.filter(block => block !== selected), updatedAt: Date.now() };
 }

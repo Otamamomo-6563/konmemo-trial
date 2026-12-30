@@ -18,14 +18,19 @@ export function problem(error) {
 }
 
 // 削除の前に必ず通す。最初の選択と Esc は「やめる」。
-export function confirmDelete({ title, text, ok, image }) {
-  const dialog = byId("confirm"), picture = byId("confirm-image");
+export function confirmDelete({ title, text, ok, preview }) {
+  const dialog = byId("confirm"), picture = byId("confirm-image"), player = byId("confirm-audio");
   const yes = byId("confirm-yes"), no = byId("confirm-no");
   byId("confirm-title").textContent = title;
   byId("confirm-text").textContent = text;
   yes.textContent = ok;
-  picture.hidden = !image;
-  if (image) picture.src = image;
+  picture.hidden = preview?.tagName !== "IMG";
+  player.hidden = preview?.tagName !== "AUDIO";
+  if (!picture.hidden) picture.src = preview.src;
+  if (!player.hidden) {
+    preview.pause();
+    player.src = preview.src;
+  }
   return new Promise(resolve => {
     // ボタン操作はその場で確定する。close の通知が遅れても処理を止めず、次の確認に持ち越さない。
     let finished = false;
@@ -34,6 +39,12 @@ export function confirmDelete({ title, text, ok, image }) {
       finished = true;
       if (dialog.open) dialog.close();
       picture.removeAttribute("src");
+      // 編集画面のURLを借りる。確定前に解放すると中止後に再生できなくなる。
+      if (!player.hidden) {
+        player.pause();
+        player.removeAttribute("src");
+        player.load();
+      }
       resolve(agreed);
     }
     yes.onclick = () => finish(true);
@@ -58,6 +69,7 @@ export function attachURL(node, blob) {
 
 export function clearMedia(parent) {
   for (const node of parent.querySelectorAll("img, audio")) {
+    node.onerror = null;
     if (node.tagName === "AUDIO") node.pause();
     URL.revokeObjectURL(node.src);
   }

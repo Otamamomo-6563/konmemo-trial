@@ -1,4 +1,4 @@
-import { durationLabel } from "./notes.js?v=0.2.12";
+import { durationLabel } from "./notes.js?v=0.2.13";
 
 const limit = 10 * 60;
 

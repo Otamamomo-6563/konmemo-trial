@@ -1,10 +1,10 @@
-import { read, saveDeletion, saveMemo } from "./db.js?v=0.2.12";
-import { prepareMedia } from "./media.js?v=0.2.12";
-import { bodyOf, isImageKind, linksIn, withMedia, withText } from "./notes.js?v=0.2.12";
-import { record } from "./audio.js?v=0.2.12";
-import { openDrawing } from "./drawing.js?v=0.2.12";
-import { byId, dateLabel, element, attachURL, clearMedia, confirmDelete, problem, view } from "./ui.js?v=0.2.12";
-import { watchSlow, slowMessage } from "./wait.js?v=0.2.12";
+import { read, saveDeletion, saveMemo } from "./db.js?v=0.2.13";
+import { prepareMedia } from "./media.js?v=0.2.13";
+import { bodyOf, isMediaKind, linksIn, mediaLabel, withMedia, withText } from "./notes.js?v=0.2.13";
+import { record } from "./audio.js?v=0.2.13";
+import { openDrawing } from "./drawing.js?v=0.2.13";
+import { byId, dateLabel, element, attachURL, clearMedia, confirmDelete, problem, view } from "./ui.js?v=0.2.13";
+import { watchSlow, slowMessage } from "./wait.js?v=0.2.13";
 
 export function createEditor(db, back) {
   const field = byId("body");
@@ -86,24 +86,19 @@ export function createEditor(db, back) {
 
   function appendMedia(item, block) {
     if (!item?.blob?.size || item.memoId !== memo.id || item.id !== block.att || item.kind !== block.type ||
-        (!isImageKind(item.kind) && item.kind !== "audio")) {
+        !isMediaKind(item.kind)) {
       media.append(element("p", "添付を開けません。バックアップからの読み込みを試してください。"));
       return;
     }
     const audio = item.kind === "audio";
+    const label = mediaLabel(item.kind);
     const node = element(audio ? "audio" : "img");
     if (audio) {
       node.controls = true;
       node.preload = "metadata";
-    }
+    } else node.alt = label;
     node.onerror = () => problem(new Error("添付を表示・再生できません。添付ID " + item.id));
     attachURL(node, item.blob);
-    if (audio) {
-      media.append(node);
-      return;
-    }
-    const label = item.kind === "drawing" ? "手書き画像" : "写真";
-    node.alt = label;
     const figure = element("figure");
     const remove = element("button", "この" + label + "を削除", "danger-text");
     remove.type = "button";
@@ -114,13 +109,13 @@ export function createEditor(db, back) {
     media.append(figure);
   }
 
-  function confirmAndDelete(image) {
+  function confirmAndDelete(target) {
     return busy(async () => {
-      const agreed = await confirmDelete(image ? {
-        title: "この" + image.label + "を削除する？",
-        text: "本文とほかの添付は残ります。この" + image.label + "はゴミ箱から戻せません。",
-        ok: image.label + "を削除",
-        image: image.node.src,
+      const agreed = await confirmDelete(target ? {
+        title: "この" + target.label + "を削除する？",
+        text: "本文とほかの添付は残ります。この" + target.label + "はゴミ箱から戻せません。",
+        ok: target.label + "を削除",
+        preview: target.node,
       } : {
         title: "このメモを削除する？",
         text: "添付も一緒にゴミ箱へ移します。ギャラリーの下の「ゴミ箱」から戻せます。",
@@ -130,17 +125,17 @@ export function createEditor(db, back) {
       field.readOnly = true;
       try {
         if (!await flush()) return;
-        // 削除は自動保存の再試行に含めない。保存が確定するまで本文・画像・表示を保つ。
+        // 削除は自動保存の再試行に含めない。保存が確定するまで本文・添付・表示を保つ。
         status.textContent = "保存中…";
         try {
-          memo = await watchSave(saveDeletion(db, memo, image?.block), "削除の保存");
+          memo = await watchSave(saveDeletion(db, memo, target?.block), "削除の保存");
         } catch (error) {
           status.textContent = "削除を中止";
-          throw new Error((image ? image.label + "を削除できませんでした。" : "メモをゴミ箱へ移せませんでした。") + error.message);
+          throw new Error((target ? target.label + "を削除できませんでした。" : "メモをゴミ箱へ移せませんでした。") + error.message);
         }
-        if (image) {
-          image.figure.remove();
-          URL.revokeObjectURL(image.node.src);
+        if (target) {
+          clearMedia(target.figure);
+          target.figure.remove();
           status.textContent = "保存済み";
         } else {
           await leave();

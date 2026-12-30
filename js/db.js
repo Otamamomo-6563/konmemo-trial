@@ -1,7 +1,7 @@
-import { buildBackup, importBackup } from "./backup.js?v=0.2.12";
-import { thumbnail } from "./media.js?v=0.2.12";
-import { isImageKind, toTrash, withoutMedia } from "./notes.js?v=0.2.12";
-import { watchRestore } from "./restore.js?v=0.2.12";
+import { buildBackup, importBackup } from "./backup.js?v=0.2.13";
+import { thumbnail } from "./media.js?v=0.2.13";
+import { isImageKind, isMediaKind, mediaLabel, toTrash, withoutMedia } from "./notes.js?v=0.2.13";
+import { watchRestore } from "./restore.js?v=0.2.13";
 
 const dataStores = ["memos", "tags", "attachments"];
 
@@ -109,7 +109,7 @@ function write(db, { memos, attachments = [], thumbnails = [], tags = [], remova
   const stores = ["memos", "settings"];
   const kept = mode === "edit" && memos.some(memo => memo.blocks.some(block => block.att));
   if (attachments.length || removals.length || kept) stores.push("attachments");
-  if (thumbnails.length || removals.length) stores.push("thumbnails");
+  if (thumbnails.length || removals.some(block => isImageKind(block.type))) stores.push("thumbnails");
   if (tags.length) stores.push("tags");
   return transaction(db, stores, "readwrite", (store, track) => {
     function writeRows() {
@@ -121,13 +121,12 @@ function write(db, { memos, attachments = [], thumbnails = [], tags = [], remova
         // 復元などで同じIDが別の添付に使われていたら、変更全体を取り消す。
         const item = store("attachments").get(id);
         track(item, () => {
-          if (!isImageKind(type) || item.result?.kind !== type || item.result.memoId !== memos[0].id ||
+          if (!isMediaKind(type) || item.result?.kind !== type || item.result.memoId !== memos[0].id ||
               memos[0].blocks.some(block => block.att === id)) {
-            const label = type === "drawing" ? "手書き画像" : "写真";
-            throw new Error(label + "の状態が変わりました。メモを開き直してください。");
+            throw new Error(mediaLabel(type) + "の状態が変わりました。メモを開き直してください。");
           }
           track(store("attachments").delete(id));
-          track(store("thumbnails").delete(id));
+          if (isImageKind(type)) track(store("thumbnails").delete(id));
           track(store("settings").put(true, "removed:" + id));
         });
       }
@@ -179,7 +178,7 @@ export function saveMemo(db, memo, additions = [], create = false, removals = []
     memos: [memo],
     attachments: additions.map(item => item.attachment),
     thumbnails: additions.flatMap(item => item.preview ? [item.preview] : []),
-    // IDだけを受け取る従来の呼び出しは写真に限る。手書きには確認済みのブロックが必要。
+    // IDだけを受け取る従来の呼び出しは写真に限る。手書き・音声には確認済みのブロックが必要。
     removals: removals.map(att => ({ type: "photo", att })),
   }, create ? "create" : "edit");
 }
@@ -195,12 +194,12 @@ export function savePinned(db, memo, showStage) {
 }
 
 // 確認した変更だけを1回のトランザクションで保存し、確定した内容を返す。
-export async function saveDeletion(db, memo, image) {
-  if (image !== undefined && (!isImageKind(image?.type) || !image.att || !memo.blocks.includes(image))) {
-    throw new Error("画像が見つかりません。メモを開き直してください。");
+export async function saveDeletion(db, memo, block) {
+  if (block !== undefined && (!isMediaKind(block?.type) || !block.att || !memo.blocks.includes(block))) {
+    throw new Error("添付が見つかりません。メモを開き直してください。");
   }
-  const next = image ? withoutMedia(memo, image.att, image) : toTrash(memo);
-  const removals = image && !next.blocks.some(block => block.att === image.att) ? [image] : [];
+  const next = block ? withoutMedia(memo, block.att, block) : toTrash(memo);
+  const removals = block && !next.blocks.some(other => other.att === block.att) ? [block] : [];
   await write(db, { memos: [next], removals, before: memo }, "edit");
   return next;
 }
