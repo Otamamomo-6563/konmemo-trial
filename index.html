@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#f7f9ff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>花びらメモ</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=0.2.13">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/sakura-180.png?v=0.2.13">
-  <link rel="icon" href="./icons/sakura-192.png?v=0.2.13">
-  <link rel="stylesheet" href="./style.css?v=0.2.13">
-  <script type="module" src="./js/app.js?v=0.2.13"></script>
+  <link rel="manifest" href="./manifest.webmanifest?v=0.2.15">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/sakura-180.png?v=0.2.15">
+  <link rel="icon" href="./icons/sakura-192.png?v=0.2.15">
+  <link rel="stylesheet" href="./style.css?v=0.2.15">
+  <script type="module" src="./js/app.js?v=0.2.15"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -103,9 +103,13 @@
           <path fill="url(#brush)" d="M0 51C14 38 25 56 47 31L52 29C38 59 15 42 0 51Z"/>
         </svg>
         <h1 id="app-title">花びらメモ<span aria-hidden="true">Hanabira Memo</span></h1>
-        <button class="plain push" id="settings-open" disabled><svg><use href="#gear"/></svg>設定</button>
+        <button type="button" class="push" id="search-toggle" aria-label="メモを検索" title="メモを検索" aria-controls="search-panel" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#magnify"/><path d="m5 5 14 14M19 5 5 19"/></svg>
+        </button>
+        <button type="button" id="settings-open" aria-label="設定" title="設定" disabled><svg aria-hidden="true"><use href="#gear"/></svg></button>
+        <button type="button" id="create" disabled><svg aria-hidden="true"><use href="#plus"/></svg>新規メモ<svg aria-hidden="true"><use href="#flutter"/></svg></button>
       </header>
-      <label class="search">
+      <label class="search" id="search-panel" hidden>
         <svg aria-hidden="true"><use href="#magnify"/></svg>
         <input id="search" type="search" placeholder="メモを検索..." aria-label="メモを検索" autocomplete="off" spellcheck="false" enterkeyhint="search">
       </label>
@@ -150,7 +154,7 @@
           <use href="#flutter" x="216" y="3" width="21" height="21"/>
         </svg>
         <h2>最初のメモを作りましょう</h2>
-        <p>右下の「新規メモ」から書き始めるか、<br>見本の4件で保存と復元を試せます。</p>
+        <p>右上の「新規メモ」から書き始めるか、<br>見本の4件で保存と復元を試せます。</p>
         <button id="samples" class="soft"><svg><use href="#stack"/></svg>見本を作る</button>
       </div>
       <div id="no-match" hidden>
@@ -161,14 +165,11 @@
       <details id="trash" hidden>
         <summary>ゴミ箱 <span id="trash-count"></span></summary>
         <ul id="trash-list"></ul>
+        <button type="button" id="empty-trash" class="plain danger-text" aria-haspopup="dialog" hidden>ゴミ箱を空にする</button>
       </details>
       <div class="row gallery-options">
         <button class="plain" id="look-open">Aa 見た目</button>
         <div id="sample-place"></div>
-      </div>
-      <div class="compose">
-        <svg aria-hidden="true" viewBox="0 0 170 95"><use href="#spray"/></svg>
-        <button class="primary floating" id="create" disabled><svg><use href="#plus"/></svg>新規メモ<svg aria-hidden="true"><use href="#flutter"/></svg></button>
       </div>
       <nav class="tabs" aria-label="メモの表示">
         <button data-tab="notes" aria-current="page"><svg><use href="#lotus"/></svg>メモ</button>
@@ -205,7 +206,7 @@
       <header class="bar">
         <button class="back" id="settings-back"><svg><use href="#back"/></svg>ギャラリー</button>
         <h1 class="push" id="settings-title">設定</h1>
-        <span class="version">v0.2.13</span>
+        <span class="version">v0.2.15</span>
       </header>
       <button class="plain" id="settings-look" aria-haspopup="dialog">Aa 見た目</button>
       <div class="box">

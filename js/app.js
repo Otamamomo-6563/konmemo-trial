@@ -1,12 +1,12 @@
-import { openDatabase, read, saveMemo, savePinned } from "./db.js?v=0.2.13";
-import { bodyOf, fromTrash, newMemo, titleOf } from "./notes.js?v=0.2.13";
-import { addSamples } from "./samples.js?v=0.2.13";
-import { createEditor } from "./editor.js?v=0.2.13";
-import { createSettings } from "./settings.js?v=0.2.13";
-import { byId, dateLabel, element, problem, view } from "./ui.js?v=0.2.13";
-import { watchSlow, slowMessage } from "./wait.js?v=0.2.13";
-import { createGallery } from "./gallery.js?v=0.2.13";
-import { setupLook } from "./look.js?v=0.2.13";
+import { openDatabase, purgeTrash, read, saveMemo, savePinned } from "./db.js?v=0.2.15";
+import { bodyOf, fromTrash, newMemo, titleOf } from "./notes.js?v=0.2.15";
+import { addSamples } from "./samples.js?v=0.2.15";
+import { createEditor } from "./editor.js?v=0.2.15";
+import { createSettings } from "./settings.js?v=0.2.15";
+import { byId, confirmDelete, dateLabel, element, problem, view } from "./ui.js?v=0.2.15";
+import { watchSlow, slowMessage } from "./wait.js?v=0.2.15";
+import { createGallery } from "./gallery.js?v=0.2.15";
+import { setupLook } from "./look.js?v=0.2.15";
 
 // 起動中の読み取りが返らない時は、画面の上に段階を出す。返れば消す。
 const waiting = (work, stage) => watchSlow(work, late => problem(late ? new Error(slowMessage(stage)) : null));
@@ -29,19 +29,61 @@ async function start() {
     status.textContent = "設定を開く前の一覧です。最新の件数は開き直して確認してください。";
   });
 
+  async function discard(targets) {
+    const count = targets.length;
+    const single = count === 1;
+    let name = "ゴミ箱の" + count + "件すべて";
+    if (single) {
+      const title = Array.from(titleOf(bodyOf(targets[0])).slice(0, 62));
+      name = "「" + title.slice(0, 30).join("") + (title.length > 30 ? "…" : "") + "」";
+    }
+    const attached = targets.some(memo => memo.blocks.some(block => block.att));
+    const agreed = await confirmDelete({
+      title: single ? "このメモを完全に捨てる？" : "ゴミ箱を空にする？",
+      text: name + "を捨てます。" + (attached ? "添付した写真・手書き・音声も一緒に消えます。" : "") + "元に戻せません。",
+      ok: single ? "完全に捨てる" : count + "件を捨てる",
+    });
+    byId("confirm-text").textContent = "";
+    if (!agreed) return;
+
+    status.textContent = "メモを捨てています…";
+    try {
+      await waiting(purgeTrash(db, targets), "ゴミ箱からの削除");
+    } catch (error) {
+      status.textContent = "";
+      await gallery();
+      throw new Error("メモを捨てられませんでした。" + error.message);
+    }
+    status.textContent = "メモを" + count + "件、完全に捨てました";
+    await gallery();
+  }
+
   function showTrash(memos) {
     const trashed = memos.filter(memo => memo.deletedAt != null).sort((a, b) => b.deletedAt - a.deletedAt);
     byId("trash").hidden = !trashed.length;
     byId("trash-count").textContent = trashed.length + "件";
+    const empty = byId("empty-trash");
+    empty.hidden = trashed.length < 2;
+    empty.onclick = empty.hidden ? null : () => run(() => discard(trashed));
     byId("trash-list").replaceChildren(...trashed.map(memo => {
       const row = element("li");
+      const info = element("div");
+      const title = titleOf(bodyOf(memo));
+      info.append(element("span", title), element("span", dateLabel(memo.createdAt), "date"));
+      const remove = element("button", "捨てる", "danger-text");
+      remove.type = "button";
+      remove.setAttribute("aria-haspopup", "dialog");
+      remove.setAttribute("aria-label", "捨てる　" + title.slice(0, 50));
+      remove.onclick = () => run(() => discard([memo]));
       const restore = element("button", "戻す", "soft");
       restore.onclick = () => run(async () => {
-        await saveMemo(db, fromTrash(await read(db, "memos", memo.id)));
+        const current = await read(db, "memos", memo.id);
+        if (current?.deletedAt == null) return gallery();
+        await saveMemo(db, fromTrash(current));
         await gallery();
         status.textContent = "メモを戻しました";
       });
-      row.append(element("span", titleOf(bodyOf(memo))), element("span", dateLabel(memo.createdAt), "date"), restore);
+      row.append(info, remove, restore);
       return row;
     }));
   }

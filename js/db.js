@@ -1,7 +1,7 @@
-import { buildBackup, importBackup } from "./backup.js?v=0.2.13";
-import { thumbnail } from "./media.js?v=0.2.13";
-import { isImageKind, isMediaKind, mediaLabel, toTrash, withoutMedia } from "./notes.js?v=0.2.13";
-import { watchRestore } from "./restore.js?v=0.2.13";
+import { buildBackup, importBackup } from "./backup.js?v=0.2.15";
+import { thumbnail } from "./media.js?v=0.2.15";
+import { isImageKind, isMediaKind, mediaLabel, toTrash, withoutMedia } from "./notes.js?v=0.2.15";
+import { watchRestore } from "./restore.js?v=0.2.15";
 
 const dataStores = ["memos", "tags", "attachments"];
 
@@ -161,10 +161,11 @@ function write(db, { memos, attachments = [], thumbnails = [], tags = [], remova
       track(store("settings").put(current + 1, "revision"));
     });
     // 確認中に別の画面で変わった本文や添付を、削除前の古い内容で上書きしない。
-    if (before) {
-      const saved = store("memos").get(before.id);
+    if (mode === "edit") {
+      const saved = store("memos").get(memos[0].id);
       track(saved, () => {
-        if (JSON.stringify(saved.result) !== JSON.stringify(before)) {
+        // 完全に捨てたメモを、別画面に残った自動保存や「戻す」で作り直さない。
+        if (!saved.result || (before && JSON.stringify(saved.result) !== JSON.stringify(before))) {
           throw new Error("メモが変更されました。ギャラリーから開き直してください。");
         }
         writeRows();
@@ -202,6 +203,57 @@ export async function saveDeletion(db, memo, block) {
   const removals = block && !next.blocks.some(other => other.att === block.att) ? [block] : [];
   await write(db, { memos: [next], removals, before: memo }, "edit");
   return next;
+}
+
+// 確認した時点のメモだけを対象にする。後からゴミ箱に入ったメモは残す。
+export function purgeTrash(db, targets) {
+  return transaction(db, ["memos", "attachments", "thumbnails", "settings"], "readwrite", (store, track) => {
+    const changed = new Error("ゴミ箱の内容が変わりました。もう一度確認してください。");
+    const conflict = new Error("添付の保存先を確認できなかったため、削除を中止しました。");
+    const ids = new Set(targets.map(memo => memo.id));
+    if (!ids.size || ids.size !== targets.length) throw changed;
+    const rows = store("memos").getAll();
+    track(rows, () => {
+      const remaining = new Map(rows.result.map(memo => [memo.id, memo]));
+      const media = new Map();
+      function checkMedia(id, memoId, kind) {
+        const owner = media.get(id);
+        if (owner && (owner.memoId !== memoId || owner.kind !== kind)) throw conflict;
+        if (ids.has(memoId)) media.set(id, { memoId, kind });
+      }
+      for (const memo of targets) {
+        const current = remaining.get(memo.id);
+        if (current?.deletedAt == null || JSON.stringify(current) !== JSON.stringify(memo)) throw changed;
+        remaining.delete(memo.id);
+        for (const { att, type } of current.blocks) {
+          if (att) checkMedia(att, memo.id, type);
+        }
+      }
+
+      // 本文から参照が外れた添付も所有者で拾う。全画像・音声をまとめてメモリに載せない。
+      const scan = store("attachments").openCursor();
+      track(scan, () => {
+        const cursor = scan.result;
+        if (cursor) {
+          const { id, memoId, kind } = cursor.value;
+          checkMedia(id, memoId, kind);
+          cursor.continue();
+          return;
+        }
+        for (const memo of remaining.values()) {
+          if (memo.blocks.some(block => media.has(block.att))) throw conflict;
+        }
+        // メモ・実体・縮小画像と復元用の変更番号は、すべて一緒に確定する。
+        for (const id of media.keys()) {
+          store("attachments").delete(id);
+          store("thumbnails").delete(id);
+        }
+        for (const id of ids) store("memos").delete(id);
+        const revision = store("settings").get("revision");
+        track(revision, () => store("settings").put((revision.result ?? 0) + 1, "revision"));
+      });
+    });
+  });
 }
 
 export async function exportDatabase(db) {

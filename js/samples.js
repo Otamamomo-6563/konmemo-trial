@@ -1,6 +1,6 @@
-import { read, saveMemo } from "./db.js?v=0.2.13";
-import { canvasBlob, prepareMedia } from "./media.js?v=0.2.13";
-import { newMemo, withMedia, withText } from "./notes.js?v=0.2.13";
+import { read, saveMemo } from "./db.js?v=0.2.15";
+import { canvasBlob, prepareMedia } from "./media.js?v=0.2.15";
+import { newMemo, withMedia, withText } from "./notes.js?v=0.2.15";
 
 // 見本の日付は端末の時刻帯で正午。順序や文章を変えてもIDは固定する。
 const examples = [

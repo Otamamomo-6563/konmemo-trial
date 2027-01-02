@@ -1,10 +1,10 @@
-import { read, saveDeletion, saveMemo } from "./db.js?v=0.2.13";
-import { prepareMedia } from "./media.js?v=0.2.13";
-import { bodyOf, isMediaKind, linksIn, mediaLabel, withMedia, withText } from "./notes.js?v=0.2.13";
-import { record } from "./audio.js?v=0.2.13";
-import { openDrawing } from "./drawing.js?v=0.2.13";
-import { byId, dateLabel, element, attachURL, clearMedia, confirmDelete, problem, view } from "./ui.js?v=0.2.13";
-import { watchSlow, slowMessage } from "./wait.js?v=0.2.13";
+import { read, saveDeletion, saveMemo } from "./db.js?v=0.2.15";
+import { prepareMedia } from "./media.js?v=0.2.15";
+import { bodyOf, isMediaKind, linksIn, mediaLabel, withMedia, withText } from "./notes.js?v=0.2.15";
+import { record } from "./audio.js?v=0.2.15";
+import { openDrawing } from "./drawing.js?v=0.2.15";
+import { byId, dateLabel, element, attachURL, clearMedia, confirmDelete, problem, view } from "./ui.js?v=0.2.15";
+import { watchSlow, slowMessage } from "./wait.js?v=0.2.15";
 
 export function createEditor(db, back) {
   const field = byId("body");

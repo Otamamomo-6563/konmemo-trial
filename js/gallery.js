@@ -1,6 +1,6 @@
-import { bodyOf, durationLabel, groupByYear, linksIn, titleOf } from "./notes.js?v=0.2.13";
-import { read } from "./db.js?v=0.2.13";
-import { attachURL, byId, clearMedia, element, problem } from "./ui.js?v=0.2.13";
+import { bodyOf, durationLabel, groupByYear, linksIn, titleOf } from "./notes.js?v=0.2.15";
+import { read } from "./db.js?v=0.2.15";
+import { attachURL, byId, clearMedia, element, problem } from "./ui.js?v=0.2.15";
 
 const kinds = new Map([["text", "テキスト"], ["photo", "写真"], ["drawing", "手書き"], ["audio", "録音"], ["link", "リンク"]]);
 export const searchKey = text => text.trim().normalize("NFKC").toLowerCase();
@@ -98,6 +98,7 @@ function card(db, item, open, favorite) {
 
 export function createGallery(db, open, favorite) {
   const years = byId("years"), search = byId("search"), day = byId("day");
+  const searchToggle = byId("search-toggle"), searchPanel = byId("search-panel");
   const tabs = document.querySelectorAll("[data-tab]");
   const filters = byId("filters"), all = byId("show-all"), empty = byId("no-match");
   let tab = "notes", filter = "", items = [];
@@ -141,9 +142,19 @@ export function createGallery(db, open, favorite) {
     }
   }
 
+  function showSearch(open) {
+    searchPanel.hidden = !open;
+    searchToggle.setAttribute("aria-expanded", String(open));
+    searchToggle.title = open ? "検索を終了" : "メモを検索";
+    searchToggle.setAttribute("aria-label", searchToggle.title);
+    if (open) search.focus();
+    else search.value = "";
+  }
+
   function change(next, reset = false) {
     if (reset) {
-      filter = search.value = day.value = "";
+      showSearch(false);
+      filter = day.value = "";
       filters.scrollLeft = 0;
     }
     tab = next;
@@ -151,9 +162,22 @@ export function createGallery(db, open, favorite) {
     draw();
     window.scrollTo(0, 0);
   }
+  // 検索だけを終了する。選んだタブ、タグ、日付はそのままにする。
+  function closeSearch() {
+    const hadQuery = search.value !== "";
+    showSearch(false);
+    searchToggle.focus();
+    if (hadQuery) change(tab);
+  }
+  searchToggle.onclick = () => searchPanel.hidden ? showSearch(true) : closeSearch();
   search.oninput = day.onchange = () => change(tab);
   search.onkeydown = event => {
-    if (event.key === "Enter" && !event.isComposing) search.blur();
+    if (event.isComposing) return;
+    if (event.key === "Enter") search.blur();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeSearch();
+    }
   };
   all.onclick = () => change(tab === "grid" ? "notes" : "grid", tab !== "grid");
   byId("clear-filters").onclick = () => change("notes", true);
